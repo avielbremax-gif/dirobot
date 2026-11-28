@@ -1,0 +1,58 @@
+---
+name: abh-video-editor
+description: Make luxury promo videos for ABH Real Estate (אביאל בן הרוש) — 3D device mockups of abhrealestate.co.il, Hebrew kinetic typography synced to a beat, match cuts, a cinematic finish and a synthesized dramatic score. Use when asked for an ABH video, reel, story/status clip, property promo, or to update/re-render the existing promo (new text, new voiceover, new property, new music).
+---
+
+# ABH video editor
+
+Everything lives in `video-studio/`. One deterministic pipeline: **timeline → music → frames → finish**.
+Every animation, word landing and drum hit reads the same `timeline.json`, so sync is exact to the frame.
+
+## Brand rules (never break)
+- Palette: ~80% deep black, ~15% dark warm brown-gold, ~5% bright gold for accents only. Gold = `#f7e3a6 → #d9a84e → #8a5a1c`.
+- Type: Heebo 900 (punch words), Heebo 300 (supporting lines), Frank Ruhl Libre 700 (elegant gold Hebrew), Cormorant Garamond (the latin "ABH"). No brush strokes, no emoji, no clutter.
+- One message per moment. Let big shots breathe. Motion is smooth and continuous; cuts only on beats.
+- Audience is the Haredi/Jerusalem–Beitar Illit market: people on screen = only Aviel himself; the property is the hero. Keep an a-cappella/no-music version possible (score is separable from VO).
+- Status/Story safe area: keep text between y≈250 and y≈1600 of the 1080×1920 frame.
+- Before publishing, read every Hebrew word on a still frame. AI-made flyers in the Drive folder contain typos ("רק_ אצלנו", "חיבור ▲") — never use those images.
+- Phone/WhatsApp: 053-493-9277 · site: abhrealestate.co.il.
+
+## Files
+| File | Role |
+|---|---|
+| `timeline.json` | BPM (100 → beat 0.6s), fps, duration, hook/drop/outro hit times, match-cut times |
+| `render/captions.js` | Kinetic typography: every word with its landing time `t`, enter/exit style, line position |
+| `render/main.js` | Three.js scene: phone/laptop/tablet/flyers, keyframe tracks, screen textures + beat-stepped scrolling, SVG match cuts (gold line→phone, seal→stamp), particles, light sweeps, shake/flash on hits, logo build |
+| `audio/music.py` | Synthesized trailer score (braams, taiko, sub booms, ostinato, riser, drop) placed on the same grid |
+| `capture/capture.js` | Records the live site at phone/tablet/laptop sizes (needs network access to the site + its backend host) |
+| `render/render.js` | Headless renderer: `stills` for QA, `frames` for the final (parallel workers, sub-frame motion blur) |
+| `finish.sh` | Motion-blur merge, bloom, grade, chromatic aberration, vignette, grain; audio master to -14 LUFS; H.264 |
+
+## Commands
+```bash
+cd video-studio
+npm install                                   # three + fonts (first time)
+node capture/capture.js && python3 -I capture/prep_textures.py   # only when the site changed
+python3 -I audio/music.py timeline.json build/music.wav
+node render/render.js stills 0.9,10.2,18.5,33.7,43.5      # QA frames -> build/stills
+python3 -I render/sheet.py build/sheet.jpg build/stills/*.jpg
+node render/render.js frames --workers 3 --sub 2          # ~8 min on 4 cores
+./finish.sh [build/voiceover.wav]                         # -> build/ABH_promo_status.mp4
+```
+
+## Adding the voiceover (Aviel's voice or TTS)
+1. Put the take in `build/voiceover.wav` (48 kHz). Clean with ffmpeg `afftdn`, `highpass=80` if recorded on a phone.
+2. Find each word's start time (listen/waveform, or forced alignment) and set the matching `t` in `captions.js`.
+   Keep big words on the grid: nudge the VO clip, not the word, so landings stay on beats (multiples of 0.6s).
+3. Re-render frames for the changed range only (`--from/--to`; existing frames are skipped unless deleted), then `./finish.sh build/voiceover.wav` — the score ducks under the voice automatically.
+
+## Making a new video from this one
+- New property: capture its page, add textures, swap the device screen textures and caption text; keep the structure hook → problem → reveal → features → drop → CTA.
+- Changing length/tempo: edit `timeline.json`, regenerate music, then shift caption `t` values and track keyframes (they are absolute seconds).
+- The "magic phrases" this engine implements: continuous camera (one-shot), 3D elements, synced to the beat with the drop on the key line, kinetic typography (fly → stretch → squash → spring), match cut through a morphing shape, cinematic finish (grain, glow, vignette, motion blur).
+
+## QA checklist before sending
+- Stills at every scene: no clipped devices/text, Hebrew correct, nothing under the Instagram/WhatsApp UI zones.
+- No device visible when it should be off-screen (keyframe tracks interpolate — hold positions before re-entry).
+- Outgoing caption is gone before the next one enters in the same area.
+- `ffmpeg -af ebur128` on the output: about -14 LUFS, true peak ≤ -1.5 dB.

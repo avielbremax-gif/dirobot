@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ABH Promo Renderer</title>
+<style>
+  @font-face { font-family: 'Heebo'; font-weight: 400; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 300; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-300-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 800; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 900; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-900-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 400; src: url('../node_modules/@fontsource/heebo/files/heebo-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 800; src: url('../node_modules/@fontsource/heebo/files/heebo-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Frank'; font-weight: 700; src: url('../node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Frank'; font-weight: 500; src: url('../node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Cormorant'; font-weight: 600; src: url('../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+
+  :root { --gold1: #f7e3a6; --gold2: #d9a84e; --gold3: #8a5a1c; }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; transform-origin: 0 0; }
+  #bg { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 62%, #241a0e 0%, #0b0806 45%, #000 80%); }
+  canvas#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #svg { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; }
+  #text { position: absolute; inset: 0; pointer-events: none; }
+  .line { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: baseline;
+          direction: rtl; gap: 0.26em; white-space: nowrap; }
+  .w { display: inline-block; will-change: transform, opacity, filter; transform-origin: 50% 85%; }
+  .heavy { font-family: 'Heebo', 'HeeboLatin'; font-weight: 900; color: #fff; letter-spacing: -0.01em;
+           text-shadow: 0 6px 30px rgba(0,0,0,.65); }
+  .light { font-family: 'Heebo', 'HeeboLatin'; font-weight: 300; color: #e9e2d4; }
+  .serif { font-family: 'Frank'; font-weight: 700; }
+  .latin { font-family: 'Cormorant'; font-weight: 600; letter-spacing: 0.06em; direction: ltr; }
+  .url { font-family: 'HeeboLatin'; font-weight: 800; color: #efe7d6; direction: ltr; letter-spacing: 0.01em; }
+  .gold { color: transparent; background: linear-gradient(180deg, var(--gold1) 0%, #f0c870 38%, var(--gold2) 62%, var(--gold3) 100%);
+          -webkit-background-clip: text; background-clip: text; text-shadow: none;
+          filter: drop-shadow(0 0 18px rgba(240, 190, 100, .45)) drop-shadow(0 6px 18px rgba(0,0,0,.7)); }
+  .dim { color: #8d8a85; }
+  #flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #fff6dc 0%, #f3c873 45%, rgba(0,0,0,0) 85%); opacity: 0; mix-blend-mode: screen; }
+  #logo { position: absolute; left: 50%; top: 520px; width: 640px; transform: translateX(-50%); opacity: 0; }
+  #shine { position: absolute; inset: 0; opacity: 0; mix-blend-mode: overlay; background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.95) 50%, transparent 60%); background-size: 300% 100%; }
+  #letterbox { position: absolute; inset: 0; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <svg id="svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fbe9b4"/><stop offset=".5" stop-color="#e0ae55"/><stop offset="1" stop-color="#9a6722"/>
+      </linearGradient>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <g id="svgRoot" filter="url(#glow)"></g>
+  </svg>
+  <img id="logo" src="tex/logo.png" alt="">
+  <div id="text"></div>
+  <div id="flash"></div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
