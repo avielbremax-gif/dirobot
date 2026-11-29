@@ -25,8 +25,9 @@ format=yuv420p"
 
 if [ -n "$VO" ]; then
   AF="[1:a]aresample=48000,highpass=f=80,acompressor=threshold=-20dB:ratio=3:attack=5:release=120,equalizer=f=3000:t=q:w=1:g=2,asplit[vo][sc];
-      [2:a][sc]sidechaincompress=threshold=0.05:ratio=6:attack=20:release=300[bed];
-      [bed][vo]amix=inputs=2:weights='1 1.4':normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9[a]"
+      [2:a]volume=0.5,equalizer=f=2500:t=q:w=1.4:g=-5[mus];
+      [mus][sc]sidechaincompress=threshold=0.012:ratio=14:attack=8:release=380:makeup=1[bed];
+      [bed][vo]amix=inputs=2:weights='1 2.6':normalize=0,alimiter=limit=0.9,loudnorm=I=-14:TP=-1.5:LRA=11[a]"
   AIN=(-i "$VO" -i build/music.wav)
 else
   AF="[1:a]loudnorm=I=-14:TP=-1.5:LRA=9[a]"

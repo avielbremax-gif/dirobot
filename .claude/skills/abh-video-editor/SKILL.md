@@ -48,7 +48,14 @@ node render/render.js frames --workers 3 --sub 2          # ~8 min on 4 cores
 ./finish.sh [build/voiceover.wav]                         # -> build/ABH_promo_status.mp4
 ```
 
-## Adding the voiceover (Aviel's voice or TTS)
+## Voiceover (current: Microsoft neural TTS, he-IL-AvriNeural, deep/slow)
+`python3 -I audio/vo.py` synthesizes each phrase (needs `speech.platform.bing.com` in the environment's allowed domains; goes through the HTTPS proxy),
+starts every phrase exactly on its anchor beat, writes `build/vo/voiceover.wav` and `render/vo_times.json` (time of every spoken word).
+Caption words with `vo: 'phrase.index'` land on the spoken word automatically. Edit text/anchors in `PHRASES`; avoid phrases overlapping the next anchor.
+`./finish.sh build/vo/voiceover.wav` ducks the score under the voice (voice ≈ +10 dB over music in the speech band).
+Note: this TTS is for drafts/organic posts; for paid ads prefer Aviel's own recording or a licensed voice.
+
+## Adding Aviel's own recording instead
 1. Put the take in `build/voiceover.wav` (48 kHz). Clean with ffmpeg `afftdn`, `highpass=80` if recorded on a phone.
 2. Find each word's start time (listen/waveform, or forced alignment) and set the matching `t` in `captions.js`.
    Keep big words on the grid: nudge the VO clip, not the word, so landings stay on beats (multiples of 0.6s).
