@@ -92,6 +92,10 @@ WhatsApp version is auto-sized to ~15MB (<16MB) from the duration.
 - Check a still of the fix BEFORE rendering; batch all fixes into one round.
 - Example property-plan video: `motion/rav-shach-potential/` (stylized plan, 4 value-add options, cross-section; disclaimer "להמחשה בלבד · בכפוף להיתרים ואישורים").
 
+## Sound design instead of music (Aviel is tired of melodies)
+`audio/sfx_design.py` — no notes: pencil-on-paper while lines draw, ruler clicks on labels, whooshes on cuts, deep soft hits, low room tone, optional heartbeat pulse. Events live in the timeline JSON under `"sfx"`. Prefer this for plans/technical videos; if music is used, it must differ from every previous video.
+Plans: trace the client's REAL drawing (rooms, entrance, storage, yard) — never a generic layout. Ask where a feature sits if the drawing doesn't show it.
+
 ## Files
 | File | Role |
 |---|---|

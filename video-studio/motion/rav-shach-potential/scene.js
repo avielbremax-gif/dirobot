@@ -12,7 +12,7 @@ export const CAPTIONS = [
   // option 1
   { y: 290, size: 70, cls: 'light', enter: 'track', out: 6.0, outType: 'up', words: [w('אפשרות 1', O[0])] },
   { y: 390, size: 124, enter: 'slam', out: 6.0, outType: 'up', words: [w('יחידה', O[0] + 0.3), w('של', O[0] + 0.45), w('כ-40', O[0] + 0.6, GOLD), w('מ״ר', O[0] + 0.75, GOLD)] },
-  { y: 560, size: 96, cls: 'serif gold', enter: 'flip', out: 6.0, outType: 'up', words: [w('עם', 3.75), w('כניסה', 3.9), w('פרטית', 4.05, { ul: true })] },
+  { y: 560, size: 90, cls: 'serif gold', enter: 'flip', out: 6.0, outType: 'up', words: [w('כניסה', 3.75), w('פרטית', 3.9, { ul: true }), w('ליד', 4.05, { cls: 'serif' }), w('המחסן', 4.2, { cls: 'serif' })] },
   // option 2
   { y: 290, size: 70, cls: 'light', enter: 'track', out: 9.75, outType: 'up', words: [w('אפשרות 2', O[1])] },
   { y: 390, size: 124, enter: 'slam', out: 9.75, outType: 'up', words: [w('הרחבת', O[1] + 0.3), w('הבית', O[1] + 0.45)] },
@@ -35,17 +35,26 @@ export const CAPTIONS = [
   { y: 1760, size: 34, cls: 'light', enter: 'fade', out: null, words: words('להמחשה בלבד · בכפוף להיתרים ואישורים', 23.125, 0.03) },
 ];
 
-// ---------------------------------------------------------------- stylized plan (canvas coords)
+// ---------------------------------------------------------------- plan traced from Aviel's drawing (same orientation as his page)
+// image coords of his plan (screenshot) → canvas: x 660..1720, y 560..1400  →  30..1050, 960..1768
+const P = (ix, iy) => [30 + (ix - 660) * 0.962, 960 + (iy - 560) * 0.962];
+const path = pts => 'M ' + pts.map(([x, y]) => P(x, y).map(v => v.toFixed(1)).join(' ')).join(' L ');
 const G = {};
-const R = {                                   // rooms (x, y, w, h)
-  store: [130, 1010, 100, 600],
-  kitchen: [260, 1010, 190, 250], mamad: [450, 1010, 150, 190], bath: [600, 1010, 90, 190],
-  bed1: [690, 1010, 220, 290], living: [260, 1260, 330, 350], bed2: [590, 1300, 320, 310],
-  hall: [450, 1200, 240, 100],
-};
-const UNIT = [600, 1010, 310, 290];           // option 1 zone (bedroom wing incl. bath) — illustrative
-const YARD = [260, 1610, 650, 170];           // private garden (south)
-const SIDEYARD = [910, 1010, 70, 600];
+const HOUSE = [[920, 620], [1195, 620], [1195, 635], [1555, 635], [1555, 1145], [1330, 1145], [1330, 1340], [965, 1340], [965, 1160], [960, 1080], [820, 1080], [820, 735], [920, 735], [920, 620]];
+const STORE = [[710, 735], [805, 735], [805, 1245], [710, 1245], [710, 735]];
+const INNER = [
+  [[1175, 620], [1175, 855]], [[920, 855], [1175, 855]],            // ממ"ד
+  [[920, 735], [920, 860]], [[820, 860], [920, 860]],                 // service room
+  [[1290, 635], [1290, 855]], [[1175, 855], [1290, 855]],           // bathroom
+  [[1290, 930], [1555, 930]], [[1290, 855], [1290, 930]],           // bedroom 1
+  [[1310, 930], [1310, 1145]],                                        // bedroom 2
+  [[1125, 935], [1245, 935], [1245, 1030], [1125, 1030], [1125, 935]], // toilet
+  [[1060, 860], [1060, 1060]], [[1190, 1040], [1330, 1040]],        // kitchen / living
+];
+const LBL = [['ממ״ד', 1048, 745], ['רחצה', 1232, 750], ['שינה', 1422, 790], ['שינה', 1432, 1045], ['מטבח', 940, 975], ['כביסה', 870, 805], ['סלון', 1150, 1215], ['שירותים', 1185, 990]];
+const UNIT_BAND = [[700, 700], [700, 1290], [1380, 1290], [1380, 1385], [640, 1385], [640, 605], [870, 605], [870, 700], [700, 700]];   // space around the house (illustration)
+const UNIT_DOOR = [760, 712];                                          // opening in the wall by the storage (outside the house)
+const MAIN_DOOR = [965, 1110];                                         // house entrance — storage side
 
 export const SCENE = {
   flashes: [13.75, 18.75, 21.25],
@@ -62,41 +71,41 @@ export const SCENE = {
     SCENE._api = api;
     const { el, prepDraw } = api;
     const S = { fill: 'none', stroke: 'url(#goldU)', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-    const THIN = { fill: 'none', stroke: 'rgba(226,194,127,.55)', 'stroke-width': 1.6 };
     G.pen = el('circle', { r: 9, fill: '#fff4d8', filter: 'url(#soft)' });
     G.plan = el('g');
-    // yard + side yard (hatched lightly)
-    G.yard = el('rect', { x: YARD[0], y: YARD[1], width: YARD[2], height: YARD[3], fill: 'rgba(120,150,90,.10)', stroke: 'rgba(226,194,127,.35)', 'stroke-width': 1.5, 'stroke-dasharray': '10 8' }, G.plan);
-    G.side = el('rect', { x: SIDEYARD[0], y: SIDEYARD[1], width: SIDEYARD[2], height: SIDEYARD[3], fill: 'rgba(120,150,90,.10)', stroke: 'rgba(226,194,127,.35)', 'stroke-width': 1.5, 'stroke-dasharray': '10 8' }, G.plan);
-    G.yardTxt = el('text', { x: YARD[0] + YARD[2] * 0.78, y: YARD[1] + 110, 'text-anchor': 'middle', 'font-family': 'Heebo', 'font-weight': 300, 'font-size': 40, fill: '#cfe0b8' }, G.plan); G.yardTxt.textContent = 'חצר';
-    // highlight fills (under the walls)
-    const hl = (r) => el('rect', { x: r[0], y: r[1], width: r[2], height: r[3], fill: 'rgba(226,194,127,.28)', stroke: 'none', opacity: 0 }, G.plan);
-    G.hUnit = hl(UNIT); G.hStore = hl(R.store); G.hExt = el('rect', { x: R.living[0], y: R.living[1] + R.living[3], width: R.living[2], height: 0, fill: 'rgba(226,194,127,.32)', opacity: 0 }, G.plan);
-    // outer walls (house) + storage
-    G.outer = prepDraw(el('path', { d: `M 260 1010 L 910 1010 L 910 1610 L 260 1610 Z`, ...S, 'stroke-width': 8 }, G.plan));
-    G.storeWall = prepDraw(el('path', { d: `M 230 1010 L 130 1010 L 130 1610 L 230 1610`, ...S, 'stroke-width': 7 }, G.plan));
-    G.sharedWall = prepDraw(el('path', { d: `M 245 1010 L 245 1610`, ...S, 'stroke-width': 9 }, G.plan));
-    G.inner = [
-      'M 450 1010 L 450 1200', 'M 600 1010 L 600 1200', 'M 690 1010 L 690 1300', 'M 260 1260 L 420 1260',
-      'M 450 1200 L 690 1200', 'M 590 1300 L 910 1300', 'M 590 1300 L 590 1610', 'M 690 1300 L 690 1300',
-    ].map(d => prepDraw(el('path', { d, ...S, 'stroke-width': 4 }, G.plan)));
-    G.windows = [[300, 1010, 420, 1010], [740, 1010, 860, 1010], [910, 1080, 910, 1220], [910, 1380, 910, 1530], [300, 1610, 540, 1610], [640, 1610, 860, 1610]]
-      .map(([a, b, c, d]) => prepDraw(el('path', { d: `M ${a} ${b} L ${c} ${d}`, fill: 'none', stroke: '#f6ebcd', 'stroke-width': 12, opacity: .3 }, G.plan)));
-    G.labels = [['מטבח', 355, 1150], ['ממ״ד', 525, 1115], ['רחצה', 645, 1115], ['שינה', 800, 1165], ['סלון', 425, 1450], ['שינה', 750, 1470], ['מחסן', 180, 1320]]
-      .map(([s, x, y]) => { const e = el('text', { x, y, 'text-anchor': 'middle', 'font-family': 'Heebo', 'font-weight': 300, 'font-size': 34, fill: '#e2dccf', opacity: 0 }, G.plan); e.textContent = s; return e; });
-    G.labels[6].setAttribute('transform', 'rotate(-90 180 1320)');
-    // option 1: dashed unit outline + private door + badge
-    G.unitLine = prepDraw(el('rect', { x: UNIT[0] - 8, y: UNIT[1] - 8, width: UNIT[2] + 16, height: UNIT[3] + 16, rx: 10, fill: 'none', stroke: '#f6ebcd', 'stroke-width': 3, 'stroke-dasharray': '' }, G.plan));
-    G.door = prepDraw(el('path', { d: 'M 910 1230 L 910 1290 M 910 1230 A 60 60 0 0 1 970 1290', fill: 'none', stroke: '#fff2d2', 'stroke-width': 4 }, G.plan));
-    G.doorArrow = prepDraw(el('path', { d: 'M 1050 1260 L 985 1260 M 1005 1242 L 985 1260 L 1005 1278', ...S, 'stroke-width': 5 }, G.plan));
-    G.unitTxt = el('text', { x: 755, y: 1240, 'text-anchor': 'middle', 'font-family': 'HeeboLatin', 'font-weight': 800, 'font-size': 48, fill: 'url(#gold)', opacity: 0, direction: 'ltr', 'unicode-bidi': 'bidi-override' }, G.plan); G.unitTxt.textContent = '~40 m²';
-    // option 2: extension arrows toward the yard + new wall
-    G.extArrows = [340, 425, 510].map(x => prepDraw(el('path', { d: `M ${x} 1580 L ${x} 1690 M ${x - 16} 1672 L ${x} 1692 L ${x + 16} 1672`, ...S, 'stroke-width': 5 }, G.plan)));
-    G.extWall = prepDraw(el('path', { d: 'M 260 1610 L 260 1700 L 590 1700 L 590 1610', fill: 'none', stroke: '#fff2d2', 'stroke-width': 4, 'stroke-dasharray': '' }, G.plan));
-    // badges 1-3 on plan
-    const badge = (n, x, y) => { const g = el('g', { opacity: 0 }, G.plan); el('circle', { cx: x, cy: y, r: 30, fill: '#14110c', stroke: 'url(#gold)', 'stroke-width': 3 }, g);
+    // yard all around the house
+    const [yx0, yy0] = P(640, 585), [yx1, yy1] = P(1700, 1400);
+    G.yard = el('rect', { x: yx0, y: yy0, width: yx1 - yx0, height: yy1 - yy0, rx: 18, fill: 'rgba(120,150,90,.10)', stroke: 'rgba(200,220,170,.45)', 'stroke-width': 2, 'stroke-dasharray': '12 9' }, G.plan);
+    G.yardTxt = ['חצר', 'חצר'].map((s, i) => { const [x, y] = i ? P(1665, 760) : P(1530, 1388); const e = el('text', { x, y, 'text-anchor': 'middle', 'font-family': 'Heebo', 'font-weight': 300, 'font-size': 36, fill: '#cfe0b8' }, G.plan); e.textContent = s; if (i) e.setAttribute('transform', `rotate(-90 ${x} ${y})`); return e; });
+    // highlights (under walls)
+    G.hUnit = el('path', { d: path(UNIT_BAND) + ' Z', fill: 'rgba(226,194,127,.26)', opacity: 0 }, G.plan);
+    G.hStore = el('path', { d: path(STORE) + ' Z', fill: 'rgba(226,194,127,.3)', opacity: 0 }, G.plan);
+    const [lx0, ly0] = P(1555, 935), [, ly1] = P(1555, 1145);
+    G.hExt = el('rect', { x: lx0, y: ly0, width: 0, height: ly1 - ly0, fill: 'rgba(226,194,127,.32)', opacity: 0 }, G.plan);
+    // walls
+    G.outer = prepDraw(el('path', { d: path(HOUSE), ...S, 'stroke-width': 8 }, G.plan));
+    G.storeWall = prepDraw(el('path', { d: path(STORE), ...S, 'stroke-width': 6 }, G.plan));
+    G.sharedWall = prepDraw(el('path', { d: path([[812, 735], [812, 1080]]), ...S, 'stroke-width': 9 }, G.plan));
+    G.inner = INNER.map(pts => prepDraw(el('path', { d: path(pts), ...S, 'stroke-width': 4 }, G.plan)));
+    const [mx, my] = P(...MAIN_DOOR);
+    G.mainDoor = prepDraw(el('path', { d: `M ${mx} ${my} A 55 55 0 0 1 ${mx + 55} ${my + 55}`, fill: 'none', stroke: '#fff2d2', 'stroke-width': 3 }, G.plan));
+    G.mainTxt = el('text', { x: mx - 70, y: my + 70, 'text-anchor': 'middle', 'font-family': 'Heebo', 'font-weight': 300, 'font-size': 28, fill: '#e2dccf' }, G.plan); G.mainTxt.textContent = 'כניסה';
+    G.labels = LBL.map(([s, x, y]) => { const [cx, cy] = P(x, y); const e = el('text', { x: cx, y: cy, 'text-anchor': 'middle', 'font-family': 'Heebo', 'font-weight': 300, 'font-size': s.length > 4 ? 24 : 32, fill: '#e2dccf', opacity: 0 }, G.plan); e.textContent = s; return e; });
+    const [sx, sy] = P(757, 990); G.storeTxt = el('text', { x: sx, y: sy, 'text-anchor': 'middle', 'font-family': 'Heebo', 'font-weight': 300, 'font-size': 32, fill: '#e2dccf', opacity: 0, transform: `rotate(-90 ${sx} ${sy})` }, G.plan); G.storeTxt.textContent = 'מחסן';
+    // option 1: unit space around the house + wall opening by the storage
+    G.unitLine = prepDraw(el('path', { d: path(UNIT_BAND), fill: 'none', stroke: '#f6ebcd', 'stroke-width': 3 }, G.plan));
+    const [ux, uy] = P(...UNIT_DOOR);
+    G.door = prepDraw(el('path', { d: `M ${ux - 40} ${uy} L ${ux + 40} ${uy} M ${ux - 40} ${uy} A 80 80 0 0 1 ${ux + 40} ${uy - 70}`, fill: 'none', stroke: '#fff2d2', 'stroke-width': 4 }, G.plan));
+    G.doorArrow = prepDraw(el('path', { d: `M ${ux} ${uy - 150} L ${ux} ${uy - 30} M ${ux - 18} ${uy - 52} L ${ux} ${uy - 30} L ${ux + 18} ${uy - 52}`, ...S, 'stroke-width': 5 }, G.plan));
+    const [utx, uty] = P(1040, 1370);
+    G.unitTxt = el('text', { x: utx, y: uty + 8, 'text-anchor': 'middle', 'font-family': 'Heebo', 'font-weight': 800, 'font-size': 34, fill: 'url(#gold)', opacity: 0 }, G.plan); G.unitTxt.textContent = 'יחידה ~40 מ״ר';
+    // option 2: extension from the living room into the yard
+    G.extArrows = [975, 1040, 1105].map(iy => { const [x, y] = P(1520, iy); return prepDraw(el('path', { d: `M ${x} ${y} L ${x + 120} ${y} M ${x + 102} ${y - 16} L ${x + 122} ${y} L ${x + 102} ${y + 16}`, ...S, 'stroke-width': 5 }, G.plan)); });
+    G.extWall = prepDraw(el('path', { d: path([[1555, 935], [1645, 935], [1645, 1145], [1555, 1145]]), fill: 'none', stroke: '#fff2d2', 'stroke-width': 4 }, G.plan));
+    // badges
+    const badge = (n, ix, iy) => { const [x, y] = P(ix, iy); const g = el('g', { opacity: 0 }, G.plan); el('circle', { cx: x, cy: y, r: 30, fill: '#14110c', stroke: 'url(#gold)', 'stroke-width': 3 }, g);
       const tx = el('text', { x, y: y + 13, 'text-anchor': 'middle', 'font-family': 'HeeboLatin', 'font-weight': 800, 'font-size': 36, fill: 'url(#gold)' }, g); tx.textContent = n; return g; };
-    G.b1 = badge('1', 755, 1060); G.b2 = badge('2', 425, 1740); G.b3 = badge('3', 180, 1060); G.b4 = badge('4', 840, 1740);
+    G.b1 = badge('1', 690, 640); G.b2 = badge('2', 1600, 880); G.b3 = badge('3', 757, 1160); G.b4 = badge('4', 1600, 1330);
     // option 4: cross-section view (separate drawing)
     G.sec = el('g', { opacity: 0 });
     G.ground = prepDraw(el('path', { d: 'M 60 1290 L 760 1290 L 760 1560 L 1020 1560', ...S, 'stroke-width': 6 }, G.sec));        // yard level then step down to street
@@ -118,21 +127,23 @@ export const SCENE = {
     G.plan.setAttribute('opacity', Math.min(1, planOn).toFixed(3));
     const po = seg(t, 0.02, 1.6, E.inOut); draw(G.outer, po); if (po > 0 && po < 1) pen = penAt(G.outer, po);
     draw(G.storeWall, seg(t, 0.8, 1.6)); draw(G.sharedWall, seg(t, 0.9, 1.5));
-    G.inner.forEach((p, i) => draw(p, seg(t, 1.2 + i * 0.1, 1.7 + i * 0.1, E.out)));
-    G.windows.forEach((p, i) => draw(p, seg(t, 1.6 + i * 0.08, 2.0 + i * 0.08)));
-    G.labels.forEach((e, i) => e.setAttribute('opacity', seg(t, 1.8 + i * 0.06, 2.2 + i * 0.06).toFixed(3)));
-    // option 1 — unit
-    const u = seg(t, O[0], O[0] + 0.5, E.out);
-    G.hUnit.setAttribute('opacity', (u * (t < 6.25 || t >= 18.75 ? 1 : 0.45)).toFixed(3));
-    draw(G.unitLine, seg(t, O[0], O[0] + 0.9, E.inOut)); G.unitLine.setAttribute('opacity', (t < 6.25 || t >= 18.75 ? 1 : 0.35).toFixed(2));
-    G.unitTxt.setAttribute('opacity', (seg(t, 3.0, 3.3) * (t < 6.25 || t >= 18.75 ? 1 : 0.4)).toFixed(3));
-    const dp = seg(t, 3.75, 4.3, E.out); draw(G.door, dp); draw(G.doorArrow, seg(t, 3.9, 4.5, E.out));
+    G.inner.forEach((p, i) => draw(p, seg(t, 1.1 + i * 0.08, 1.6 + i * 0.08, E.out)));
+    draw(G.mainDoor, seg(t, 1.9, 2.3)); G.mainTxt.setAttribute('opacity', seg(t, 2.0, 2.3).toFixed(3));
+    G.labels.forEach((e, i) => e.setAttribute('opacity', seg(t, 1.8 + i * 0.05, 2.2 + i * 0.05).toFixed(3)));
+    G.storeTxt.setAttribute('opacity', seg(t, 2.1, 2.4).toFixed(3));
+    // option 1 — wall by the storage opens, unit space around the house
+    const dim1 = (t < 6.25 || t >= 18.75) ? 1 : 0.4;
+    draw(G.doorArrow, seg(t, O[0], O[0] + 0.5, E.out)); draw(G.door, seg(t, O[0] + 0.3, O[0] + 0.8, E.out));
+    const ul = seg(t, O[0] + 0.6, O[0] + 1.8, E.inOut); draw(G.unitLine, ul); if (ul > 0 && ul < 1) pen = penAt(G.unitLine, ul);
+    G.unitLine.setAttribute('opacity', dim1.toFixed(2)); G.doorArrow.setAttribute('opacity', (t < 6.25 ? 1 : 0).toString());
+    G.hUnit.setAttribute('opacity', (seg(t, O[0] + 1.4, O[0] + 2.0) * dim1).toFixed(3));
+    G.unitTxt.setAttribute('opacity', (seg(t, 4.3, 4.7) * dim1).toFixed(3));
     // option 2 — extension toward the yard
     const ex = seg(t, O[1] + 0.2, O[1] + 1.2, E.outBack);
-    setA(G.hExt, { height: (90 * ex).toFixed(1), opacity: (ex > 0 ? (t < 10 || t >= 18.75 ? 1 : 0.45) : 0) });
+    setA(G.hExt, { width: (87 * ex).toFixed(1), opacity: (ex > 0 ? (t < 10 || t >= 18.75 ? 1 : 0.45) : 0) });
     G.extArrows.forEach((a, i) => { draw(a, seg(t, O[1] + i * 0.12, O[1] + 0.5 + i * 0.12, E.out)); a.setAttribute('opacity', (t < 10 ? 1 : 0).toString()); });
     draw(G.extWall, seg(t, 7.5, 8.4, E.inOut));
-    // option 3 — storage merges: shared wall fades, storage fills
+    // option 3 — storage joins the house
     const m = seg(t, O[2] + 0.3, O[2] + 1.0);
     G.sharedWall.setAttribute('opacity', (1 - m).toFixed(3));
     G.hStore.setAttribute('opacity', (m * (t < 13.75 || t >= 18.75 ? 1 : 0.45)).toFixed(3));
