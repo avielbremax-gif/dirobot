@@ -8,6 +8,18 @@ description: Make luxury promo videos for ABH Real Estate (אביאל בן הר�
 Everything lives in `video-studio/`. One deterministic pipeline: **timeline → music → frames → finish**.
 Every animation, word landing and drum hit reads the same `timeline.json`, so sync is exact to the frame.
 
+## APPROVED TEMPLATE — start every new ABH video from this
+"ABH website promo v2": 45s, 1080×1920 (status/story), dark product-film look, **dramatic synthesized score (braams, taiko, sub-bass, riser, drop) and NO narration**.
+Kinetic captions carry the message and land on the beat. Running the pipeline with defaults reproduces it exactly:
+```bash
+cd video-studio
+python3 -I audio/music.py timeline.json build/music.wav
+node render/render.js frames --workers 3 --sub 2     # ~35 min on 4 cores
+./finish.sh                                          # no argument = music only
+```
+Outputs: `build/ABH_promo_status.mp4` (master) and `build/ABH_promo_whatsapp.mp4` (~15MB).
+Narration status: Aviel rejected the TTS voice ("not appealing"). Do NOT add a voiceover unless he asks; if he does, prefer his own recording or a licensed premium voice.
+
 ## The look (approved direction: "dark product film")
 Aviel's reference: a matte black phone standing on a dark rock, black sand, ONE soft diagonal light beam from the top-right, near-monochrome. Luxury = restraint.
 - Set: procedural black-sand dunes, a rugged rock pedestal (wide flat slab for multi-device shots), scattered stones, dust in the beam, fog to black.
@@ -44,14 +56,14 @@ node capture/capture.js && python3 -I capture/prep_textures.py   # only when the
 python3 -I audio/music.py timeline.json build/music.wav
 node render/render.js stills 0.9,10.2,18.5,33.7,43.5      # QA frames -> build/stills
 python3 -I render/sheet.py build/sheet.jpg build/stills/*.jpg
-node render/render.js frames --workers 3 --sub 2          # ~8 min on 4 cores
-./finish.sh [build/voiceover.wav]                         # -> build/ABH_promo_status.mp4
+node render/render.js frames --workers 3 --sub 2          # ~35 min; add --vo to time captions to the voiceover
+./finish.sh                                               # music only (approved). With VO: ./finish.sh build/vo/voiceover.wav
 ```
 
-## Voiceover (current: Microsoft neural TTS, he-IL-AvriNeural, deep/slow)
+## Optional voiceover (NOT approved — off by default; Microsoft neural TTS he-IL-AvriNeural)
 `python3 -I audio/vo.py` synthesizes each phrase (needs `speech.platform.bing.com` in the environment's allowed domains; goes through the HTTPS proxy),
 starts every phrase exactly on its anchor beat, writes `build/vo/voiceover.wav` and `render/vo_times.json` (time of every spoken word).
-Caption words with `vo: 'phrase.index'` land on the spoken word automatically. Edit text/anchors in `PHRASES`; avoid phrases overlapping the next anchor.
+Render with `--vo`: caption words with `vo: 'phrase.index'` land on the spoken word; words marked `musicOnly` are dropped. Edit text/anchors in `PHRASES`; avoid phrases overlapping the next anchor.
 `./finish.sh build/vo/voiceover.wav` ducks the score under the voice (voice ≈ +10 dB over music in the speech band).
 Note: this TTS is for drafts/organic posts; for paid ads prefer Aviel's own recording or a licensed voice.
 

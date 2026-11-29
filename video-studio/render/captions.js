@@ -28,7 +28,7 @@ export const CAPTIONS = [
   { y: 392, size: 200, enter: 'zoom', out: 16.4, outType: 'fade', lh: 1,
     words: [{ txt: '30', t: 14.7, vo: 'sec.1', cls: 'url' }] },
   { y: 720, size: 64, cls: 'light', enter: 'fade', out: 16.4, outType: 'fade',
-    words: [{ txt: 'שניות', t: 15.0, vo: 'sec.2' }] },
+    words: [{ txt: 'שניות', t: 15.0, vo: 'sec.2' }, { txt: 'וזה', t: 15.6, musicOnly: true }, { txt: 'באוויר.', t: 15.9, musicOnly: true }] },
 
   // ---- AD GENERATOR: flyers rise out of the screen
   { y: 285, size: 64, cls: 'light', enter: 'fade', out: 19.0, outType: 'up',

@@ -505,8 +505,10 @@ function updateSVG(t) {
 
 // ------------------------------------------------------------------ kinetic typography (big, elegant, auto-fit to frame width)
 let VO = {};
-try { const r = await fetch('vo_times.json'); if (r.ok) VO = await r.json(); } catch (e) {}
-for (const L of CAPTIONS) for (const w of L.words) if (w.vo) {
+const USE_VO = new URLSearchParams(location.search).has('vo');   // default: music-only (approved version)
+if (USE_VO) { try { const r = await fetch('vo_times.json'); if (r.ok) VO = await r.json(); } catch (e) {} }
+for (const L of CAPTIONS) L.words = L.words.filter(w => !(USE_VO && w.musicOnly));
+for (const L of CAPTIONS) for (const w of L.words) if (USE_VO && w.vo) {
   const [ph, i] = w.vo.split('.'); const v = VO[ph] && VO[ph][+i];
   if (v != null) w.t = v;                       // land on the spoken word
 }

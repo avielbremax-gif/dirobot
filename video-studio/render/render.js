@@ -28,7 +28,7 @@ async function openPage(browser, port, scale) {
   const page = await browser.newPage({ viewport: { width: Math.round(1080 * scale), height: Math.round(1920 * scale) }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
   page.on('console', m => { if (m.type() === 'error') console.error('CONSOLE', m.text()); });
-  await page.goto(`http://localhost:${port}/render/index.html`);
+  await page.goto(`http://localhost:${port}/render/index.html${args.includes('--vo') ? '?vo' : ''}`);
   await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
   if (scale !== 1) await page.evaluate(s => { document.getElementById('stage').style.transform = `scale(${s})`; }, scale);
   return page;
