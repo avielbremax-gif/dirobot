@@ -5,6 +5,8 @@ description: Make luxury promo videos for ABH Real Estate (אביאל בן הר�
 
 # ABH video editor
 
+Marketing/copy decisions (what to say, hooks, CTA, weekly rotation) come from the `abh-status-marketing` skill — use it first.
+
 Everything lives in `video-studio/`. One deterministic pipeline: **timeline → music → frames → finish**.
 Every animation, word landing and drum hit reads the same `timeline.json`, so sync is exact to the frame.
 
@@ -61,6 +63,7 @@ One folder per property: `video-studio/property/<id>/` with `photos/`, `src/` (A
 Client media (photos/src/clips) stays OUT of git (private homes) — fetch it from the property's Drive folder each time.
 Example spec: `property/rav-shach/` (HaRav Shach, Beitar Illit, 4 rooms, garden, 3,100,000 ₪, exclusive).
 - Best shots first (view/hero), then living room, rooms, yard; skip bathrooms/storage/clutter and any frame with people or family photos.
+- ALWAYS `GRADE=bright` for camera footage (Aviel: HaRav Shach v1 looked too dark). Check stills: rooms must read bright and airy.
 - Cut on every beat; photos get Ken Burns, every cut a punch-in; captions in a frosted band at y≈1000 (also hides text burned into Aviel's edits, e.g. "This.").
 - Structure: hook (view + "דירת גן") → 5–6 feature shots, one word-pair each → build → drop "בבלעדיות" → price → logo + WhatsApp.
 ```bash
@@ -68,7 +71,7 @@ cd video-studio; B=property/<id>/build
 ffmpeg -ss 5.6 -t 2 -i property/<id>/src/walk.mp4 -vf "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6" -q:v 3 property/<id>/clips/living/%04d.jpg
 python3 -I audio/music.py property/<id>/timeline.json $B/music.wav
 node render/render.js frames --workers 3 --sub 2 --page "render/property.html?p=<id>" --tl property/<id>/timeline.json --out $B/frames   # ~2 min
-FRAMES=$B/frames TLJ=property/<id>/timeline.json MUSIC=$B/music.wav OUT=$B/<id>_master.mp4 OUTW=$B/<id>_status.mp4 ./finish.sh
+GRADE=bright FRAMES=$B/frames TLJ=property/<id>/timeline.json MUSIC=$B/music.wav OUT=$B/<id>_master.mp4 OUTW=$B/<id>_status.mp4 ./finish.sh
 ```
 
 ## Files
