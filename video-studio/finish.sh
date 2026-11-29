@@ -53,9 +53,11 @@ ffmpeg -y -hide_banner -loglevel warning -stats \
   -color_primaries bt709 -color_trc bt709 -colorspace bt709 \
   -c:a aac -b:a 320k -ar 48000 -shortest -movflags +faststart "$OUT"
 echo "wrote $OUT"
-# light version for WhatsApp status (keeps it well under the upload limit)
-ffmpeg -y -hide_banner -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v 2600k -maxrate 3200k -bufsize 6400k \
+# light version for WhatsApp status: bitrate computed from duration so the file stays ~15MB (< 16MB limit)
+DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT")
+VB=$(python3 -c "print(max(1200, min(3000, int(15*8*1024/float('$DUR') - 170))))")
+ffmpeg -y -hide_banner -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v ${VB}k -maxrate $((VB*12/10))k -bufsize $((VB*2))k \
   -pass 1 -an -f mp4 /dev/null && \
-ffmpeg -y -hide_banner -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v 2600k -maxrate 3200k -bufsize 6400k \
+ffmpeg -y -hide_banner -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v ${VB}k -maxrate $((VB*12/10))k -bufsize $((VB*2))k \
   -pass 2 -c:a aac -b:a 160k -movflags +faststart "$OUTW" && rm -f ffmpeg2pass-0.log*
 echo "wrote $OUTW"

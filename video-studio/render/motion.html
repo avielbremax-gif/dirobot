@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ABH Motion Graphics Renderer</title>
+<style>
+  @font-face { font-family: 'Heebo'; font-weight: 300; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-300-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 800; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 400; src: url('../node_modules/@fontsource/heebo/files/heebo-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 800; src: url('../node_modules/@fontsource/heebo/files/heebo-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Frank'; font-weight: 700; src: url('../node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Cormorant'; font-weight: 600; src: url('../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+  :root { --g1: #f6ebcd; --g2: #dcbf7e; --g3: #9c7a3c; }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050403; }
+  #glow { position: absolute; inset: -10%; pointer-events: none;
+          background: radial-gradient(60% 40% at 50% 62%, rgba(120,88,38,.32) 0%, rgba(40,28,12,.18) 45%, rgba(0,0,0,0) 75%); }
+  #beam { position: absolute; left: -30%; top: -10%; width: 160%; height: 120%; pointer-events: none; opacity: .0;
+          background: linear-gradient(128deg, transparent 41%, rgba(255,236,200,.08) 46%, rgba(255,236,200,.2) 50%, rgba(255,236,200,.08) 54%, transparent 59%); }
+  svg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #text { position: absolute; inset: 0; pointer-events: none; }
+  .line { position: absolute; left: 60px; right: 60px; display: flex; justify-content: center; align-items: baseline;
+          direction: rtl; gap: 0.24em; white-space: nowrap; line-height: 1.12; }
+  .line.right { justify-content: flex-start; }
+  .w { display: inline-block; transform-origin: 50% 85%; }
+  .serif { font-family: 'Frank'; font-weight: 700; color: #f8f5ef; }
+  .heavy { font-family: 'Heebo', 'HeeboLatin'; font-weight: 800; color: #f8f5ef; }
+  .light { font-family: 'Heebo', 'HeeboLatin'; font-weight: 300; color: #e2dccf; }
+  .latin { font-family: 'Cormorant'; font-weight: 600; letter-spacing: .1em; direction: ltr; color: #f8f5ef; }
+  .url { font-family: 'HeeboLatin'; font-weight: 800; direction: ltr; letter-spacing: .02em; color: #f8f5ef; }
+  .gold { color: transparent !important; background: linear-gradient(180deg, var(--g1) 0%, #efd79f 40%, var(--g2) 65%, var(--g3) 100%);
+          -webkit-background-clip: text; background-clip: text; }
+  #flash { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; background: radial-gradient(circle at 50% 55%, rgba(255,244,222,.9) 0%, rgba(255,214,150,.28) 45%, rgba(0,0,0,0) 80%); }
+  #logo { position: absolute; left: 50%; top: 470px; width: 520px; transform: translateX(-50%); opacity: 0; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <div id="beam"></div>
+  <svg id="bg" viewBox="0 0 1080 1920"></svg>
+  <svg id="fg" viewBox="0 0 1080 1920">
+    <defs>
+      <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f7ecd0"/><stop offset=".45" stop-color="#e2c27f"/><stop offset="1" stop-color="#9a7638"/>
+      </linearGradient>
+      <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1d1912"/><stop offset="1" stop-color="#0d0b08"/>
+      </linearGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+        <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+  </svg>
+  <div id="flash"></div>
+  <img id="logo" src="tex/logo.png" alt="">
+  <div id="text"></div>
+</div>
+<script type="module" src="motion.js"></script>
+</body>
+</html>

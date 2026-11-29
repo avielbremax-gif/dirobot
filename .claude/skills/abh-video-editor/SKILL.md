@@ -74,6 +74,18 @@ node render/render.js frames --workers 3 --sub 2 --page "render/property.html?p=
 GRADE=bright FRAMES=$B/frames TLJ=property/<id>/timeline.json MUSIC=$B/music.wav OUT=$B/<id>_master.mp4 OUTW=$B/<id>_status.mp4 ./finish.sh
 ```
 
+## Pure motion graphics (no footage) — fast engine (~4 min render for 60s)
+`render/motion.html?m=<id>` + `motion/<id>/scene.js` (CAPTIONS + SCENE.build/update with SVG line-art) + `motion/<id>/timeline.json`.
+Example: `motion/exclusivity/` — 59s "why exclusivity" explainer (hook → belief → 10 ads/10 prices → cost → turn "בלעדיות" → 6 benefits checklist → ABH → CTA).
+Music for explainers: `audio/music_cine.py` (piano + strings + pulse, minor→major turn; pass a different seed / BPM / progression per video).
+```bash
+B=motion/<id>/build; python3 -I audio/music_cine.py motion/<id>/timeline.json $B/music.wav <seed>
+node render/render.js frames --workers 3 --sub 2 --page "render/motion.html?m=<id>" --tl motion/<id>/timeline.json --out $B/frames
+GRADE=dark FRAMES=$B/frames TLJ=motion/<id>/timeline.json MUSIC=$B/music.wav OUT=$B/<id>_master.mp4 OUTW=$B/<id>_status.mp4 ./finish.sh
+```
+Layout lesson: fill the frame — when there is no graphic under the text, move text blocks to the vertical middle and enlarge them.
+WhatsApp version is auto-sized to ~15MB (<16MB) from the duration.
+
 ## Files
 | File | Role |
 |---|---|
