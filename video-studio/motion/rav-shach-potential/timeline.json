@@ -1,0 +1,21 @@
+{
+  "bpm": 96,
+  "beat": 0.625,
+  "fps": 30,
+  "duration": 25.0,
+  "transpose": 3,
+  "width": 1080,
+  "height": 1920,
+  "sections": {
+    "intro": [0.0, 2.5],
+    "problem": [2.5, 10.0],
+    "cost": [10.0, 12.5],
+    "turn": [12.5, 13.75],
+    "benefits": [13.75, 18.75],
+    "brand": [18.75, 21.25],
+    "cta": [21.25, 25.0]
+  },
+  "turn_hit": 13.75,
+  "check_hits": [2.5, 6.25, 10.0, 18.75],
+  "outro_hit": 21.25
+}

@@ -86,6 +86,12 @@ GRADE=dark FRAMES=$B/frames TLJ=motion/<id>/timeline.json MUSIC=$B/music.wav OUT
 Layout lesson: fill the frame — when there is no graphic under the text, move text blocks to the vertical middle and enlarge them.
 WhatsApp version is auto-sized to ~15MB (<16MB) from the duration.
 
+## FAST REVISIONS (Aviel: a small fix must not take an hour)
+- Re-render ONLY the changed seconds: delete just those frames and run `render.js frames --from A --to B` (existing frames are skipped).
+- Revisions go out with a quick encode (preset veryfast) as a preview; the full cinematic finish runs once, after approval.
+- Check a still of the fix BEFORE rendering; batch all fixes into one round.
+- Example property-plan video: `motion/rav-shach-potential/` (stylized plan, 4 value-add options, cross-section; disclaimer "להמחשה בלבד · בכפוף להיתרים ואישורים").
+
 ## Files
 | File | Role |
 |---|---|

@@ -90,6 +90,8 @@ def build(tl):
     drums, bass, syn, padb, fx = (Bus(dur) for _ in range(5))
     minor = [(45, [57, 60, 64]), (41, [57, 60, 65]), (48, [55, 60, 64]), (43, [55, 59, 62])]   # Am F C G
     major = [(48, [60, 64, 67]), (43, [59, 62, 67]), (45, [57, 60, 64]), (41, [57, 60, 65])]   # C G Am F
+    tr = int(tl.get('transpose', 0))                       # per-video key change (music must differ every video)
+    minor = [(r + tr, [n + tr for n in c]) for r, c in minor]; major = [(r + tr, [n + tr for n in c]) for r, c in major]
     duck = np.ones(len(drums.L))
     def sc(at, depth=0.55, rel=0.22):
         i = int(at * SR); n = int(rel * SR); e = 1 - depth * np.exp(-np.arange(n) / (n / 4)); j = min(n, len(duck) - i)
