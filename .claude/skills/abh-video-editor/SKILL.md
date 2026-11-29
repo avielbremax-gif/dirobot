@@ -8,6 +8,21 @@ description: Make luxury promo videos for ABH Real Estate (אביאל בן הר�
 Everything lives in `video-studio/`. One deterministic pipeline: **timeline → music → frames → finish**.
 Every animation, word landing and drum hit reads the same `timeline.json`, so sync is exact to the frame.
 
+## BEFORE EVERY VIDEO (Aviel's rule)
+1. Open the Drive folder **"הדרכה לעיצוב מדיה לקלוד"** (inside "Abh נדל''ן תיווך") and apply its tips to the video at hand. Summary of what it says (re-check the folder for additions):
+   - Pick the type first: motion graphics (no camera) / camera video (his footage + effects, zooms, captions) / cinematic (motion graphics + realistic clips) / mockup (site on 3D devices) / avatar.
+   - Prompt/brief structure: type → message, goal and audience in one line → magic phrases → voiceover/music → **script for approval before production**.
+   - 8 magic phrases: kinetic typography, technical drawing, 3D elements, continuous camera, cinematic finish, match cut, synced to the beat (drop on the key moment), "go all the way".
+   - Never start on an empty/black frame — frame 1 is the WhatsApp/status preview image.
+   - Render a quick low-quality preview first; final high quality only after approval.
+   - Clean up temporary files (frames, stills) after every video.
+2. **Music must be different in every video** — never reuse the same score. Change BPM, key, root progression, drum pattern, instrumentation and seed in `audio/music.py` (or a new variant) per video, matched to the mood.
+3. Voice: Aviel's own recordings get the studio chain below; the TTS voice was rejected.
+
+## Aviel's voice — studio chain (approved request: "studio level + a bit more bass")
+`build/myvoice/`: mono 48k → adeclick → highpass 70 → afftdn → deesser → EQ (-3 dB @380, -1.5 @800, +2.5 @3.2k, +2 high-shelf 9k) → compressor 3.5:1 → subtle room (aecho) → two-pass loudnorm -16 LUFS / -1.5 dBTP.
+"Bass" variant adds: rubberband pitch 0.966 with formants preserved (slightly deeper, natural) + low-shelf +5.5 dB @115 + +2 dB @190.
+
 ## APPROVED TEMPLATE — start every new ABH video from this
 "ABH website promo v2": 45s, 1080×1920 (status/story), dark product-film look, **dramatic synthesized score (braams, taiko, sub-bass, riser, drop) and NO narration**.
 Kinetic captions carry the message and land on the beat. Running the pipeline with defaults reproduces it exactly:
