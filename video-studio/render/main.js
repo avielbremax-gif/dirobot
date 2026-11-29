@@ -405,7 +405,8 @@ function updateCamera(t) {
 // ------------------------------------------------------------------ LIGHTING per moment
 function updateLights(t) {
   // the shaft snaps on at the first hit, flickers subtly, kills before the drop, returns full at the drop, fades for the logo
-  let on = seg(t, TL.hook_hits[0] - 0.02, TL.hook_hits[0] + 0.12, E.outExpo);
+  // frame 1 is the WhatsApp/status preview: the set is already softly lit, then snaps to full on the first hit
+  let on = 0.45 + 0.55 * seg(t, TL.hook_hits[0] - 0.02, TL.hook_hits[0] + 0.12, E.outExpo);
   on *= 1 - 0.85 * seg(t, 32.9, 33.5, E.in) * (t < drop ? 1 : 0);
   on *= 1 - seg(t, outro - 0.5, outro - 0.05, E.in);
   const pulse = 1 + 0.35 * clamp(impact(t, 0.25), 0, 1.5);
