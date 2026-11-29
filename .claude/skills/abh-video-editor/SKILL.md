@@ -19,9 +19,13 @@ Every animation, word landing and drum hit reads the same `timeline.json`, so sy
 2. **Music must be different in every video** — never reuse the same score. Change BPM, key, root progression, drum pattern, instrumentation and seed in `audio/music.py` (or a new variant) per video, matched to the mood.
 3. Voice: Aviel's own recordings get the studio chain below; the TTS voice was rejected.
 
-## Aviel's voice — studio chain (approved request: "studio level + a bit more bass")
-`build/myvoice/`: mono 48k → adeclick → highpass 70 → afftdn → deesser → EQ (-3 dB @380, -1.5 @800, +2.5 @3.2k, +2 high-shelf 9k) → compressor 3.5:1 → subtle room (aecho) → two-pass loudnorm -16 LUFS / -1.5 dBTP.
-"Bass" variant adds: rubberband pitch 0.966 with formants preserved (slightly deeper, natural) + low-shelf +5.5 dB @115 + +2 dB @190.
+## Aviel's voice — studio chain
+Feedback: version 1 (added reverb + pitch-down + heavy ducking) sounded "like a bathroom" and the voice was far too loud over the music. Rules now:
+- NO added reverb/echo, no pitch shifting. His room already has reverb — reduce it (gate the tails), never add.
+- `voice_dry`: mono 48k → adeclick → highpass 90 → afftdn → agate (shortens room tails) → EQ (-2 @260, -4.5 @470 boxiness, -1 @1k, +2 @3k) → low-shelf +3.5 @110 (his "a bit more bass") → deesser → gentle compressor 2.5:1 → two-pass loudnorm -16 LUFS.
+- Mix (finish.sh): music stays strong (volume 0.85, gentle sidechain 3.5:1), voice weight 1.25 → voice ≈ +10 dB over music in the speech band, full-band level almost unchanged.
+- Placing his take on the video: `python3 -I audio/place_voice.py dry` (DTW word alignment against a reference reading + his real pauses).
+- If it still sounds roomy, the real fix is re-recording: inside a closet full of clothes or a parked car, phone a hand's width from the mouth.
 
 ## APPROVED TEMPLATE — start every new ABH video from this
 "ABH website promo v2": 45s, 1080×1920 (status/story), dark product-film look, **dramatic synthesized score (braams, taiko, sub-bass, riser, drop) and NO narration**.
