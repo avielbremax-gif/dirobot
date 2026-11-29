@@ -14,13 +14,13 @@ VF="tmix=frames=${SUB}"
 [ "$SUB" -gt 1 ] && VF="$VF,select='eq(mod(n\,${SUB})\,${SUB}-1)'"
 VF="$VF,setpts=N/(${FPS}*TB),fps=${FPS},format=gbrp,
 split[base][hi];
-[hi]lutrgb=r='if(gt(val,165),val,0)':g='if(gt(val,150),val,0)':b='if(gt(val,140),val,0)',gblur=sigma=28,lutrgb=r='val*1.0':g='val*0.85':b='val*0.6'[glow];
-[base][glow]blend=all_mode=screen:all_opacity=0.42,
-eq=contrast=1.06:saturation=1.06:gamma=0.98,
-colorbalance=rs=0.015:bs=-0.03:rm=0.02:bm=-0.02:rh=0.02:bh=-0.04,
-rgbashift=rh=-2:bh=2,
-vignette=angle=PI/4.3,
-noise=c0s=8:c0f=t+u:c1s=3:c1f=t+u:c2s=3:c2f=t+u,
+[hi]lutrgb=r='if(gt(val,175),val,0)':g='if(gt(val,170),val,0)':b='if(gt(val,165),val,0)',gblur=sigma=34,lutrgb=r='val*1.0':g='val*0.92':b='val*0.8'[glow];
+[base][glow]blend=all_mode=screen:all_opacity=0.28,
+eq=contrast=1.08:saturation=0.92:gamma=0.97,
+colorbalance=rs=-0.01:bs=0.01:rh=0.02:bh=-0.02,
+rgbashift=rh=-1:bh=1,
+vignette=angle=PI/4.0,
+noise=c0s=9:c0f=t+u:c1s=2:c1f=t+u:c2s=2:c2f=t+u,
 format=yuv420p"
 
 if [ -n "$VO" ]; then

@@ -8,9 +8,17 @@ description: Make luxury promo videos for ABH Real Estate (אביאל בן הר�
 Everything lives in `video-studio/`. One deterministic pipeline: **timeline → music → frames → finish**.
 Every animation, word landing and drum hit reads the same `timeline.json`, so sync is exact to the frame.
 
+## The look (approved direction: "dark product film")
+Aviel's reference: a matte black phone standing on a dark rock, black sand, ONE soft diagonal light beam from the top-right, near-monochrome. Luxury = restraint.
+- Set: procedural black-sand dunes, a rugged rock pedestal (wide flat slab for multi-device shots), scattered stones, dust in the beam, fog to black.
+- Light: one shadow-casting key from above-right, a faint front fill, a thin warm edge light. Beam = soft diagonal band behind the canvas (`#beam`). The site screens are the main source of color.
+- Devices are matte black titanium (not shiny gold). No gold glitter, no gold lines, no white flashes except a soft one on the drop.
+- Type is BIG (170–230px for key lines) and elegant: Frank Ruhl Libre 700 white, champagne gold (`#f3e7c9 → #d8bb7c → #9c7a3c`) only on the key word. Heebo 300 for small lead-in lines. Lines auto-fit to 960px.
+- Camera: slow, heavy, continuous; dives into a screen for match cuts. Minimal shake.
+
 ## Brand rules (never break)
-- Palette: ~80% deep black, ~15% dark warm brown-gold, ~5% bright gold for accents only. Gold = `#f7e3a6 → #d9a84e → #8a5a1c`.
-- Type: Heebo 900 (punch words), Heebo 300 (supporting lines), Frank Ruhl Libre 700 (elegant gold Hebrew), Cormorant Garamond (the latin "ABH"). No brush strokes, no emoji, no clutter.
+- Palette: mostly black and charcoal; champagne gold is an accent only.
+- No brush strokes, no emoji, no clutter.
 - One message per moment. Let big shots breathe. Motion is smooth and continuous; cuts only on beats.
 - Audience is the Haredi/Jerusalem–Beitar Illit market: people on screen = only Aviel himself; the property is the hero. Keep an a-cappella/no-music version possible (score is separable from VO).
 - Status/Story safe area: keep text between y≈250 and y≈1600 of the 1080×1920 frame.
@@ -22,7 +30,7 @@ Every animation, word landing and drum hit reads the same `timeline.json`, so sy
 |---|---|
 | `timeline.json` | BPM (100 → beat 0.6s), fps, duration, hook/drop/outro hit times, match-cut times |
 | `render/captions.js` | Kinetic typography: every word with its landing time `t`, enter/exit style, line position |
-| `render/main.js` | Three.js scene: phone/laptop/tablet/flyers, keyframe tracks, screen textures + beat-stepped scrolling, SVG match cuts (gold line→phone, seal→stamp), particles, light sweeps, shake/flash on hits, logo build |
+| `render/main.js` | Three.js set (terrain, rocks, devices, lights, dust), per-scene layout + camera tracks, screen textures with beat-stepped scrolling, SVG stopwatch and seal→stamp match cut, kinetic type engine, logo build |
 | `audio/music.py` | Synthesized trailer score (braams, taiko, sub booms, ostinato, riser, drop) placed on the same grid |
 | `capture/capture.js` | Records the live site at phone/tablet/laptop sizes (needs network access to the site + its backend host) |
 | `render/render.js` | Headless renderer: `stills` for QA, `frames` for the final (parallel workers, sub-frame motion blur) |

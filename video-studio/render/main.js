@@ -1,9 +1,10 @@
-// ABH promo — deterministic frame renderer.
-// window.seek(t) puts every element (3D devices, kinetic type, SVG, flashes) into its exact state at time t.
-// All timings come from ../timeline.json (shared with the music generator), so every landing hits the beat.
+// ABH promo v2 — "dark product film" look: matte devices on rock, black sand, one diagonal light shaft.
+// window.seek(t) puts every element into its exact state at time t (deterministic → frame-exact beat sync).
+// All timings come from ../timeline.json (shared with the music generator).
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CAPTIONS } from './captions.js';
 
 const TL = await (await fetch('../timeline.json')).json();
@@ -18,13 +19,13 @@ const E = {
   in: t => t * t * t,
   out: t => 1 - Math.pow(1 - t, 3),
   inOut: t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  sine: t => 0.5 - 0.5 * Math.cos(Math.PI * t),
   outExpo: t => (t >= 1 ? 1 : 1 - Math.pow(2, -10 * t)),
   inExpo: t => (t <= 0 ? 0 : Math.pow(2, 10 * t - 10)),
   inOutExpo: t => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2),
   outBack: t => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); },
 };
 const seg = (t, t0, t1, e = E.inOut) => e(clamp((t - t0) / (t1 - t0)));
-// keyframe track: [[time, value(number|array), easeName?], ...]
 function track(keys) {
   return t => {
     if (t <= keys[0][0]) return keys[0][1];
@@ -38,85 +39,177 @@ function track(keys) {
     return keys[keys.length - 1][1];
   };
 }
-// deterministic smooth noise
 function hash(n) { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); }
 function noise1(x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return lerp(hash(i), hash(i + 1), u) * 2 - 1; }
+// 3D value noise + fbm (deterministic, for terrain and rocks)
+function h3(x, y, z) { const s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return s - Math.floor(s); }
+function vnoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+  const c = (a, b, d) => h3(xi + a, yi + b, zi + d);
+  const x00 = lerp(c(0, 0, 0), c(1, 0, 0), u), x10 = lerp(c(0, 1, 0), c(1, 1, 0), u);
+  const x01 = lerp(c(0, 0, 1), c(1, 0, 1), u), x11 = lerp(c(0, 1, 1), c(1, 1, 1), u);
+  return lerp(lerp(x00, x10, v), lerp(x01, x11, v), w) * 2 - 1;
+}
+function fbm(x, y, z, oct = 5) { let a = 0.5, f = 1, s = 0; for (let i = 0; i < oct; i++) { s += a * vnoise(x * f, y * f, z * f); f *= 2.03; a *= 0.5; } return s; }
 
-// impact envelope: sum of decaying hits
 const HITS = [
   ...TL.hook_hits.map(t => [t, 1.0]),
-  ...TL.match_cuts.map(t => [t, 0.55]),
-  ...TL.drop_hits.map((t, i) => [t, i === 0 ? 1.4 : 1.1]),
-  [TL.outro_hit, 1.0],
+  ...TL.match_cuts.map(t => [t, 0.5]),
+  ...TL.drop_hits.map((t, i) => [t, i === 0 ? 1.2 : 0.9]),
+  [TL.outro_hit, 0.8],
 ];
-function impact(t, decay = 0.22) {
-  let a = 0;
-  for (const [h, s] of HITS) if (t >= h) a += s * Math.exp(-(t - h) / decay);
-  return a;
-}
+function impact(t, decay = 0.22) { let a = 0; for (const [h, s] of HITS) if (t >= h) a += s * Math.exp(-(t - h) / decay); return a; }
 
-// ------------------------------------------------------------------ three setup
+// ------------------------------------------------------------------ renderer / scene
 const canvas = document.getElementById('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(1);
 renderer.setSize(W, H, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x000000, 0);   // sky is transparent: the light beam lives behind the canvas
 
 const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x060606, 0.055);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.45;
+scene.environmentIntensity = 0.12;   // very low: the look is carried by the key light
 
-const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+const camera = new THREE.PerspectiveCamera(26, W / H, 0.1, 120);
 
-const key = new THREE.SpotLight(0xffd29a, 60, 40, 0.5, 0.6, 1.5);
-key.position.set(4, 6, 7);
+// key: the diagonal shaft from top-right-back (casts shadows)
+const key = new THREE.SpotLight(0xfff1dd, 0, 60, 0.55, 0.9, 1.2);
+key.castShadow = true;
+key.shadow.mapSize.set(1536, 1536);
+key.shadow.bias = -0.0004;
+key.shadow.normalBias = 0.02;
+key.shadow.radius = 4;
 scene.add(key, key.target);
-const rimL = new THREE.PointLight(0xffb45a, 30, 20, 1.6); rimL.position.set(-4, 2, -3); scene.add(rimL);
-const rimR = new THREE.PointLight(0xffc878, 30, 20, 1.6); rimR.position.set(4, -1, -3); scene.add(rimR);
-scene.add(new THREE.AmbientLight(0x30261a, 0.6));
+// soft front fill (keeps the screen side readable), and a thin edge light for the device silhouettes
+const fill = new THREE.SpotLight(0xd8dde6, 0, 40, 0.6, 1, 1.5); scene.add(fill, fill.target);
+const edge = new THREE.SpotLight(0xffe2b8, 0, 40, 0.35, 0.8, 1.5); scene.add(edge, edge.target);
+const amb = new THREE.HemisphereLight(0x2a2a2e, 0x050505, 0.0); scene.add(amb);
 
-// ------------------------------------------------------------------ textures
-const loader = new THREE.TextureLoader();
-const maxAniso = renderer.capabilities.getMaxAnisotropy();
-async function tex(name) {
-  const t = await loader.loadAsync('tex/' + name);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = maxAniso;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
+// ------------------------------------------------------------------ procedural textures
+function canvasTex(size, fn, repeat = 1, srgb = false) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d'); const img = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const v = fn(x / size, y / size); const i = (y * size + x) * 4;
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = clamp(v) * 255; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
   return t;
 }
+// sand: fine grain + a few bright specks
+const sandBump = canvasTex(512, (x, y) => 0.5 + 0.5 * (hash(Math.floor(x * 512) * 7.1 + Math.floor(y * 512) * 131.7) - 0.5) + 0.25 * vnoise(x * 40, y * 40, 3), 22);
+const sandRough = canvasTex(512, (x, y) => (hash(Math.floor(x * 512) * 3.3 + Math.floor(y * 512) * 91.1) > 0.985 ? 0.25 : 0.95), 22);
+const rockBump = canvasTex(512, (x, y) => 0.5 + 0.5 * fbm(x * 12, y * 12, 1.7, 5) + 0.15 * (hash(Math.floor(x * 512) + Math.floor(y * 512) * 512) - 0.5), 3);
+
+// soft round sprite and anamorphic flare
+function spriteTex(kind) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = kind === 'streak' ? 64 : 256;
+  const g = c.getContext('2d');
+  if (kind === 'dot') {
+    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(255,245,230,1)'); gr.addColorStop(0.3, 'rgba(255,235,210,.35)'); gr.addColorStop(1, 'rgba(255,230,200,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  } else {
+    const gr = g.createLinearGradient(0, 0, 256, 0);
+    gr.addColorStop(0, 'rgba(255,240,220,0)'); gr.addColorStop(0.5, 'rgba(255,240,220,1)'); gr.addColorStop(1, 'rgba(255,240,220,0)');
+    g.fillStyle = gr; g.fillRect(0, 28, 256, 8);
+    const gv = g.createLinearGradient(0, 0, 0, 64);
+    gv.addColorStop(0, 'rgba(0,0,0,1)'); gv.addColorStop(0.5, 'rgba(0,0,0,0)'); gv.addColorStop(1, 'rgba(0,0,0,1)');
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = gv; g.fillRect(0, 0, 256, 64);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const DOT = spriteTex('dot');
+
+// ------------------------------------------------------------------ site textures
+const loader = new THREE.TextureLoader();
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
 const T = {};
 const names = ['phone_home', 'phone_props', 'pub_empty', 'pub0', 'pub1', 'pub2', 'pub3', 'pub4', 'pub5', 'pub6',
   'laptop_home', 'adgen', 'tablet_props', 'flyer_rent', 'flyer_site'];
-await Promise.all(names.map(async n => { T[n] = await tex(n + '.jpg'); }));
+await Promise.all(names.map(async n => {
+  const t = await loader.loadAsync('tex/' + n + '.jpg');
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = maxAniso; T[n] = t;
+}));
 
-// soft sprite for particles / glows
-function radialTexture(inner = 'rgba(255,230,170,1)', outer = 'rgba(255,180,80,0)') {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const g = c.getContext('2d');
-  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, inner); gr.addColorStop(0.25, 'rgba(255,210,140,.55)'); gr.addColorStop(1, outer);
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+// ------------------------------------------------------------------ terrain: black sand dunes
+const ground = (() => {
+  const geo = new THREE.PlaneGeometry(60, 60, 220, 220);
+  geo.rotateX(-Math.PI / 2);
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i);
+    const r = Math.hypot(x, z * 1.4);
+    let y = 0.32 * fbm(x * 0.18, z * 0.18, 0.5, 4) + 0.06 * fbm(x * 1.1, z * 1.1, 2.5, 3);
+    y += 0.35 * clamp((r - 4) / 10);                       // gentle rise away from the set
+    y -= 0.18 * Math.exp(-r * r / 6);                       // small hollow where rocks sit
+    p.setY(i, y);
+  }
+  geo.computeVertexNormals();
+  const mat = new THREE.MeshStandardMaterial({ color: 0x1b1a19, roughness: 0.95, metalness: 0.0, bumpMap: sandBump, bumpScale: 0.6, roughnessMap: sandRough });
+  const m = new THREE.Mesh(geo, mat); m.receiveShadow = true; scene.add(m); return m;
+})();
+function groundY(x, z) {
+  const r = Math.hypot(x, z * 1.4);
+  return 0.32 * fbm(x * 0.18, z * 0.18, 0.5, 4) + 0.06 * fbm(x * 1.1, z * 1.1, 2.5, 3) + 0.35 * clamp((r - 4) / 10) - 0.18 * Math.exp(-r * r / 6);
 }
-const SPRITE = radialTexture();
-function glareTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 512;
-  const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 256, 512);
-  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.42, 'rgba(255,255,255,0)');
-  gr.addColorStop(0.5, 'rgba(255,245,225,.55)'); gr.addColorStop(0.58, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 512);
-  return new THREE.CanvasTexture(c);
-}
-const GLARE = glareTexture();
 
-// ------------------------------------------------------------------ device factory
+// ------------------------------------------------------------------ rocks
+const rockMat = new THREE.MeshStandardMaterial({ color: 0x262524, roughness: 0.9, metalness: 0.03, bumpMap: rockBump, bumpScale: 3.0 });
+function makeRock({ sx, sy, sz, top, seed, detail = 5 }) {
+  let geo = new THREE.IcosahedronGeometry(1, detail);
+  geo.deleteAttribute('normal'); geo.deleteAttribute('uv');
+  geo = mergeVertices(geo);                       // shared vertices -> smooth, organic shading
+  const p = geo.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const n = fbm(x * 1.6 + seed, y * 1.6, z * 1.6 - seed, 5);
+    const rid = 1 - Math.abs(vnoise(x * 3.1 + seed, y * 3.1, z * 3.1));            // ridges / cracks
+    const chip = Math.round(fbm(x * 5 + seed, y * 5, z * 5, 2) * 4) / 4;             // chipped facets
+    const strata = 0.1 * Math.sin(y * 16 + 3 * fbm(x * 2, y * 2, z * 2 + seed, 2));  // layered rock
+    let k = 1 + 0.26 * n + 0.1 * rid * rid + 0.05 * chip + strata;
+    x *= sx * k; z *= sz * k; y *= sy * (1 + 0.15 * n);
+    if (top != null && y > top) y = top + 0.03 * fbm(x * 3, 0, z * 3 + seed, 3);  // flat cut top (pedestal)
+    if (y < -sy * 0.3) y = -sy * 0.3;                                               // sits in the sand
+    p.setXYZ(i, x, y, z);
+  }
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) * 0.35 + p.getY(i) * 0.2; uv[i * 2 + 1] = p.getZ(i) * 0.35 + p.getY(i) * 0.25; }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, rockMat); m.castShadow = m.receiveShadow = true; return m;
+}
+// pedestal for the hero device + scattered stones
+const ROCK_TOP = 0.55;
+const pedestal = makeRock({ sx: 2.3, sy: 0.75, sz: 1.45, top: ROCK_TOP, seed: 3.1 });
+pedestal.position.set(0, 0.05, 0); scene.add(pedestal);
+const slab = makeRock({ sx: 3.4, sy: 0.75, sz: 1.9, top: 0.42, seed: 8.7 });  // wide slab for the drop (3 devices)
+slab.position.set(0, 0.05, -0.2); scene.add(slab);
+const stones = [];
+for (let i = 0; i < 16; i++) {
+  const s = 0.08 + hash(i + 40) * 0.32;
+  const st = makeRock({ sx: s * (1 + hash(i) * 0.6), sy: s * 0.8, sz: s, top: null, seed: i * 1.7, detail: 3 });
+  const a = hash(i + 70) * Math.PI * 2, r = 1.9 + hash(i + 90) * 2.6;
+  const x = Math.cos(a) * r * 1.3, z = Math.sin(a) * r * 0.8 + 0.4;
+  st.position.set(x, groundY(x, z) + s * 0.2, z); st.rotation.set(hash(i + 3) * 3, hash(i + 5) * 3, 0);
+  scene.add(st); stones.push(st);
+}
+
+// ------------------------------------------------------------------ devices (matte black titanium)
 function roundedRect(w, h, r) {
   const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
   s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -131,450 +224,392 @@ function planeRR(w, h, r, mat) {
   for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) + w / 2) / w, (p.getY(i) + h / 2) / h);
   return new THREE.Mesh(geo, mat);
 }
-const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x2b2621, metalness: 1, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.15 });
-const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x050505, metalness: 0, roughness: 0.06, clearcoat: 1 });
-const darkMat = new THREE.MeshStandardMaterial({ color: 0x060505, metalness: 0.2, roughness: 0.8 });
-const baseMat = new THREE.MeshPhysicalMaterial({ color: 0x1a1714, metalness: 0.9, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.4 });
-
-// a screen whose texture can scroll; aspect = screen h/w
+const bodyMat = new THREE.MeshPhysicalMaterial({ color: 0x1c1c1e, metalness: 0.85, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x020202, metalness: 0, roughness: 0.08, clearcoat: 1 });
+const keysMat = new THREE.MeshStandardMaterial({ color: 0x080808, metalness: 0.2, roughness: 0.85 });
 class Screen {
   constructor(w, h, r, texture) {
     this.w = w; this.h = h;
-    this.mat = new THREE.MeshBasicMaterial({ map: null, toneMapped: false, transparent: true });
+    this.mat = new THREE.MeshBasicMaterial({ map: null, toneMapped: false, fog: false, color: 0xffffff });
     this.mesh = planeRR(w, h, r, this.mat);
     this.set(texture);
   }
   set(texture) {
     if (this.tex === texture) return;
     this.tex = texture;
-    const t = texture.clone(); t.needsUpdate = true;   // own repeat/offset per screen
+    const t = texture.clone(); t.needsUpdate = true;
     const img = texture.image;
     const viewFrac = Math.min(1, (this.h / this.w) * img.width / img.height);
     t.repeat.set(1, viewFrac); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    this.mat.map = t; this.mat.needsUpdate = true; this.viewFrac = viewFrac;
-    this.scroll(0);
+    this.mat.map = t; this.mat.needsUpdate = true; this.viewFrac = viewFrac; this.scroll(0);
   }
-  scroll(s) { // s: 0 top .. 1 bottom
-    this.mat.map.offset.y = (1 - this.viewFrac) * (1 - clamp(s));
-  }
+  scroll(s) { this.mat.map.offset.y = (1 - this.viewFrac) * (1 - clamp(s)); }
+  brightness(b) { this.mat.color.setScalar(b); }
 }
-function addGlare(group, w, h, z) {
-  const m = new THREE.MeshBasicMaterial({ map: GLARE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.35 });
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.position.z = z; group.add(p); return m;
-}
-function shadowBlob(w, h, y) {
-  const m = new THREE.MeshBasicMaterial({ map: SPRITE, transparent: true, depthWrite: false, opacity: 0.25, color: 0xffb860, blending: THREE.AdditiveBlending });
-  const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); p.rotation.x = -Math.PI / 2; p.position.y = y; return p;
-}
-
+function cast(g) { g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); }
 function makePhone() {
-  const g = new THREE.Group();
-  const w = 1.25, h = 2.62, d = 0.11;
-  g.add(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 6, 0.17), bodyMat));
-  const glass = planeRR(w - 0.04, h - 0.04, 0.15, glassMat); glass.position.z = d / 2 + 0.001; g.add(glass);
-  const scr = new Screen(w - 0.1, h - 0.1, 0.13, T.phone_home); scr.mesh.position.z = d / 2 + 0.003; g.add(scr.mesh);
+  const g = new THREE.Group(); const w = 1.25, h = 2.62, d = 0.1;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 6, 0.16), bodyMat); g.add(body);
+  const glass = planeRR(w - 0.03, h - 0.03, 0.15, glassMat); glass.position.z = d / 2 + 0.001; g.add(glass);
+  const scr = new Screen(w - 0.09, h - 0.09, 0.13, T.phone_home); scr.mesh.position.z = d / 2 + 0.003; g.add(scr.mesh);
   const island = planeRR(0.26, 0.062, 0.031, new THREE.MeshBasicMaterial({ color: 0x000000 }));
   island.position.set(0, h / 2 - 0.095, d / 2 + 0.005); g.add(island);
-  const glare = addGlare(g, w, h, d / 2 + 0.006);
-  return { group: g, screen: scr, glare, size: [w, h] };
+  cast(g); scr.mesh.castShadow = false;
+  return { group: g, screen: scr, h };
 }
 function makeTablet() {
-  const g = new THREE.Group();
-  const w = 1.86, h = 2.62, d = 0.075;
+  const g = new THREE.Group(); const w = 1.86, h = 2.62, d = 0.07;
   g.add(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 6, 0.12), bodyMat));
   const glass = planeRR(w - 0.03, h - 0.03, 0.11, glassMat); glass.position.z = d / 2 + 0.001; g.add(glass);
   const scr = new Screen(w - 0.12, h - 0.12, 0.07, T.tablet_props); scr.mesh.position.z = d / 2 + 0.003; g.add(scr.mesh);
-  const glare = addGlare(g, w, h, d / 2 + 0.006);
-  return { group: g, screen: scr, glare, size: [w, h] };
+  cast(g); scr.mesh.castShadow = false;
+  return { group: g, screen: scr, h };
 }
 function makeLaptop() {
-  const g = new THREE.Group();               // origin = hinge
-  const w = 2.9, lh = 1.86, ld = 0.05, depth = 1.95;
+  const g = new THREE.Group(); const w = 2.9, lh = 1.86, ld = 0.05, depth = 1.95;
   const lid = new THREE.Group(); g.add(lid);
-  const lidBody = new THREE.Mesh(new RoundedBoxGeometry(w, lh, ld, 4, 0.04), bodyMat); lidBody.position.y = lh / 2; lid.add(lidBody);
+  const lb = new THREE.Mesh(new RoundedBoxGeometry(w, lh, ld, 4, 0.04), bodyMat); lb.position.y = lh / 2; lid.add(lb);
   const glass = planeRR(w - 0.02, lh - 0.02, 0.04, glassMat); glass.position.set(0, lh / 2, ld / 2 + 0.001); lid.add(glass);
   const scr = new Screen(2.74, 1.712, 0.012, T.pub_empty); scr.mesh.position.set(0, lh / 2 + 0.03, ld / 2 + 0.003); lid.add(scr.mesh);
-  const glare = addGlare(lid, w, lh, ld / 2 + 0.006); lid.children[lid.children.length - 1].position.y = lh / 2;
-  lid.rotation.x = -0.22;
-  const base = new THREE.Mesh(new RoundedBoxGeometry(w, 0.07, depth, 4, 0.03), baseMat); base.position.set(0, -0.035, depth / 2); g.add(base);
-  const kb = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.35, depth * 0.42), darkMat); kb.rotation.x = -Math.PI / 2; kb.position.set(0, 0.001, depth * 0.3); g.add(kb);
-  const pad = new THREE.Mesh(new THREE.PlaneGeometry(0.95, depth * 0.3), new THREE.MeshStandardMaterial({ color: 0x0e0c0a, metalness: 0.6, roughness: 0.45 }));
+  lid.rotation.x = -0.2;
+  const base = new THREE.Mesh(new RoundedBoxGeometry(w, 0.07, depth, 4, 0.03), bodyMat); base.position.set(0, -0.035, depth / 2); g.add(base);
+  const kb = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.35, depth * 0.42), keysMat); kb.rotation.x = -Math.PI / 2; kb.position.set(0, 0.001, depth * 0.3); g.add(kb);
+  const pad = new THREE.Mesh(new THREE.PlaneGeometry(0.95, depth * 0.3), new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.5, roughness: 0.5 }));
   pad.rotation.x = -Math.PI / 2; pad.position.set(0, 0.001, depth * 0.74); g.add(pad);
-  return { group: g, lid, screen: scr, glare, size: [w, lh] };
+  cast(g); scr.mesh.castShadow = false;
+  return { group: g, lid, screen: scr };
 }
 function makeFlyer(texture) {
-  const g = new THREE.Group();
-  const s = 1.45, ar = texture.image.height / texture.image.width;
-  const back = planeRR(s + 0.04, s * ar + 0.04, 0.03, new THREE.MeshStandardMaterial({ color: 0xc8963e, metalness: 1, roughness: 0.25, emissive: 0x3a2508 }));
+  const g = new THREE.Group(); const s = 1.45, ar = texture.image.height / texture.image.width;
+  const back = planeRR(s + 0.03, s * ar + 0.03, 0.03, new THREE.MeshStandardMaterial({ color: 0x111111, metalness: 0.8, roughness: 0.4 }));
   g.add(back);
-  const front = planeRR(s, s * ar, 0.02, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, transparent: true }));
+  const front = planeRR(s, s * ar, 0.02, new THREE.MeshBasicMaterial({ map: texture, toneMapped: false, fog: false }));
   front.position.z = 0.004; g.add(front);
-  return { group: g, mats: [back.material, front.material] };
+  back.castShadow = true;
+  return { group: g, front };
 }
-
 const phone = makePhone(), tablet = makeTablet(), laptop = makeLaptop();
 const flyerA = makeFlyer(T.flyer_site), flyerB = makeFlyer(T.flyer_rent);
 for (const d of [phone, tablet, laptop, flyerA, flyerB]) scene.add(d.group);
 
-// gold dust particles (deterministic drift)
-const N = 700;
-const pBase = new Float32Array(N * 3), pVel = new Float32Array(N * 3), pPos = new Float32Array(N * 3);
-for (let i = 0; i < N; i++) {
-  pBase[i * 3] = (hash(i + 1) - 0.5) * 9; pBase[i * 3 + 1] = (hash(i + 101) - 0.5) * 12; pBase[i * 3 + 2] = (hash(i + 201) - 0.5) * 10 - 1;
-  pVel[i * 3] = (hash(i + 301) - 0.5) * 0.06; pVel[i * 3 + 1] = 0.04 + hash(i + 401) * 0.08; pVel[i * 3 + 2] = (hash(i + 501) - 0.5) * 0.04;
-}
-const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-const pMat = new THREE.PointsMaterial({ map: SPRITE, size: 0.06, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffc977, opacity: 0.8, sizeAttenuation: true });
-const dust = new THREE.Points(pGeo, pMat); scene.add(dust);
-// big foreground bokeh
-const NB = 14, bPos = new Float32Array(NB * 3);
-const bGeo = new THREE.BufferGeometry(); bGeo.setAttribute('position', new THREE.BufferAttribute(bPos, 3));
-const bMat = new THREE.PointsMaterial({ map: SPRITE, size: 0.9, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xffb555, opacity: 0.12 });
-const bokeh = new THREE.Points(bGeo, bMat); scene.add(bokeh);
+// ------------------------------------------------------------------ atmosphere: light shaft + dust in the beam
+const shaftMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  uniforms: { uStrength: { value: 0 }, uTime: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+  fragmentShader: `varying vec2 vUv; uniform float uStrength; uniform float uTime;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){
+      float across = abs(vUv.x - 0.5) * 2.0;                 // 0 center .. 1 edge
+      float soft = pow(1.0 - smoothstep(0.0, 1.0, across), 2.2);
+      float along = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.7, 1.0, vUv.y));
+      float streaks = 0.85 + 0.15 * sin(vUv.x * 40.0 + uTime * 0.3);
+      float a = soft * along * streaks * uStrength;
+      gl_FragColor = vec4(vec3(1.0, 0.95, 0.88) * a, a);
+    }`,
+});
+// (beam is drawn as a soft diagonal band behind the canvas — see #beam in index.html)
 
-// light streak (sweeps on big hits)
-const streakMat = new THREE.MeshBasicMaterial({ map: SPRITE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xffd08a, opacity: 0 });
-const streak = new THREE.Mesh(new THREE.PlaneGeometry(14, 0.35), streakMat); scene.add(streak);
+const ND = 900;
+const dBase = new Float32Array(ND * 3), dPos = new Float32Array(ND * 3);
+for (let i = 0; i < ND; i++) { dBase[i * 3] = (hash(i + 1) - 0.5) * 8; dBase[i * 3 + 1] = hash(i + 101) * 7; dBase[i * 3 + 2] = (hash(i + 201) - 0.5) * 6; }
+const dGeo = new THREE.BufferGeometry(); dGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
+const dMat = new THREE.PointsMaterial({ map: DOT, size: 0.035, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xfff0dc, opacity: 0.0, fog: false });
+const dust = new THREE.Points(dGeo, dMat); scene.add(dust);
 
-// ------------------------------------------------------------------ choreography (world units; camera looks at origin from z=10)
-const DY = -0.78;      // device row sits in the lower part of the frame, below the type
-const OFF = 5;         // off-screen x
+// ------------------------------------------------------------------ SCENE LAYOUT (world units, ground ≈ 0, pedestal top = ROCK_TOP)
 const mc1 = TL.match_cuts[0], mc2 = TL.match_cuts[1], drop = TL.drop, outro = TL.outro_hit;
+const PH = ROCK_TOP + 0.05 + 1.31;              // phone center height when standing on the pedestal
+const OFF = [0, -20, 0];                        // parking spot for hidden devices
+const SC = {                                    // which set is live when
+  hook: [0, mc1], laptop: [mc1, mc2], tablet: [mc2, 28.8], phone2: [28.8, 33.45], drop: [33.45, 99],
+};
+const live = (t, k) => t >= SC[k][0] && t < SC[k][1];
 
-// pos [x,y,z], rot [x,y,z], scale
-const phoneTrack = {
-  pos: track([[0, [0, DY, 0]], [mc1, [0, DY, 0]], [14.1, [0.18, DY - 0.05, 0.35], 'inOut'], [14.55, [-OFF, DY, 0.2], 'in'], [28.39, [-OFF, DY, 0.2]],
-    [28.4, [OFF, DY, 0.2]], [28.85, [0.05, DY, 0.4], 'outExpo'], [31.2, [0, DY + 0.05, 0.1]], [33.3, [0, DY, -1.2], 'in'],
-    [drop, [0.78, DY - 0.42, 1.25], 'outExpo'], [outro - 0.6, [0.76, DY - 0.38, 1.45]], [outro + 0.4, [0.76, DY - 4.5, 1.45], 'in']]),
-  rot: track([[0, [0, 0, 0]], [mc1, [0, 0, 0]], [14.1, [0.06, -0.5, 0.02], 'inOut'], [14.55, [0, -1.3, 0], 'in'],
-    [28.4, [0, 1.3, 0]], [28.85, [0.04, 0.32, 0], 'outExpo'], [31.2, [0.05, -0.2, 0]], [33.3, [0.1, -0.6, 0], 'in'],
-    [drop, [0.05, -0.42, 0.04], 'outExpo'], [outro - 0.6, [0.03, -0.25, 0.02]]]),
-  scale: track([[0, 1.12], [33.3, 1.12], [drop, 0.62, 'outExpo']]),
-  vis: t => (t >= mc1 - 0.001 && t < 14.6) || (t > 28.35 && t < outro + 0.5),
-};
-const laptopTrack = {
-  pos: track([[0, [OFF, -1.5, 0]], [14.15, [OFF, -1.5, 0]], [14.6, [0, -1.48, 0], 'outExpo'], [19.2, [0.05, -1.45, 0.4]],
-    [20.0, [0, -1.2, 1.7], 'inOut'], [23.5, [0, -1.18, 2.0]], [24.0, [0, -1.2, 9.5], 'in'],
-    [33.3, [0, -1.1, -3]], [drop, [0, -1.0, -1.0], 'outExpo'], [outro - 0.6, [0, -0.98, -0.85]], [outro + 0.4, [0, -5.5, -1.2], 'in']]),
-  rot: track([[0, [0.12, 1.0, 0]], [14.15, [0.12, 1.0, 0]], [14.6, [0.1, 0.3, 0], 'outExpo'], [19.2, [0.12, 0.14, 0]],
-    [20.0, [0.04, 0, 0], 'inOut'], [23.5, [0.03, 0, 0]], [33.3, [0.3, 0, 0]], [drop, [0.18, 0, 0], 'outExpo']]),
-  scale: track([[0, 0.8], [33.3, 0.8], [drop, 0.8, 'outExpo']]),
-  vis: t => (t > 14.1 && t < 24.0) || (t > 33.25 && t < outro + 0.5),
-};
-const tabletTrack = {
-  pos: track([[0, [0, DY - 4.5, 0]], [23.75, [0, DY - 4.5, 0.2]], [24.15, [0, DY, 0.2], 'outExpo'], [28.4, [-0.1, DY, 0.45]], [28.85, [-OFF, DY, 0.3], 'in'],
-    [33.3, [-OFF, DY, -1]], [drop, [-0.8, DY - 0.38, 0.6], 'outExpo'], [outro - 0.6, [-0.78, DY - 0.36, 0.75]], [outro + 0.4, [-0.78, DY - 4.5, 0.75], 'in']]),
-  rot: track([[0, [-0.4, 0.3, 0]], [23.75, [-0.4, 0.3, 0]], [24.15, [-0.06, 0.32, 0], 'outExpo'], [28.4, [-0.04, 0.05, 0]], [28.85, [0, -1.2, 0], 'in'],
-    [33.3, [0, 1.2, 0]], [drop, [0.04, 0.42, -0.04], 'outExpo'], [outro - 0.6, [0.03, 0.28, -0.02]]]),
-  scale: track([[0, 1.18], [28.9, 1.18], [33.3, 0.66], [drop, 0.66]]),
-  vis: t => (t > 23.7 && t < 28.9) || (t > 33.25 && t < outro + 0.5),
-};
-// flyers pop out of the laptop screen (ad generator), on beats
-const FA = 20.4, FB = 21.0;
+function layout(t) {
+  // pedestal vs slab
+  const isDrop = t >= SC.drop[0];
+  pedestal.visible = !isDrop; slab.visible = isDrop;
+  // phone
+  if (live(t, 'hook') || live(t, 'phone2')) {
+    phone.group.visible = true; phone.group.scale.setScalar(1);
+    phone.group.position.set(0, PH, 0.05);
+    phone.group.rotation.set(0, (live(t, 'hook') ? -0.32 + 0.12 * seg(t, 0, mc1, E.sine) : 0.28 - 0.2 * seg(t, 28.8, 33.4, E.sine)), 0);
+  } else if (isDrop) {
+    phone.group.visible = t < outro + 0.6; phone.group.scale.setScalar(0.82);
+    phone.group.position.set(1.42, 0.42 + 0.05 + 1.31 * 0.82, 0.55); phone.group.rotation.set(0, -0.42, 0);
+  } else phone.group.visible = false;
+  // laptop on the pedestal
+  if (live(t, 'laptop')) {
+    laptop.group.visible = true; laptop.group.scale.setScalar(0.78);
+    laptop.group.position.set(0, ROCK_TOP + 0.08, -0.75); laptop.group.rotation.set(0, -0.12 + 0.18 * seg(t, mc1, mc2, E.sine), 0);
+  } else if (isDrop) {
+    laptop.group.visible = t < outro + 0.6; laptop.group.scale.setScalar(0.78);
+    laptop.group.position.set(0, 0.42 + 0.08, -1.45); laptop.group.rotation.set(0, 0, 0);
+  } else laptop.group.visible = false;
+  // tablet standing on the pedestal
+  if (live(t, 'tablet')) {
+    tablet.group.visible = true; tablet.group.scale.setScalar(0.95);
+    tablet.group.position.set(0, ROCK_TOP + 0.05 + 1.31 * 0.95, 0.05); tablet.group.rotation.set(-0.06, 0.25 - 0.3 * seg(t, mc2, 28.8, E.sine), 0);
+  } else if (isDrop) {
+    tablet.group.visible = t < outro + 0.6; tablet.group.scale.setScalar(0.74);
+    tablet.group.position.set(-1.42, 0.42 + 0.05 + 1.31 * 0.74, 0.45); tablet.group.rotation.set(-0.05, 0.42, 0);
+  } else tablet.group.visible = false;
+}
+
+// flyers rise out of the laptop screen on the beats of "מודעה" / "מקצועית", then one becomes the hero card
+const FA = 17.4, FB = 18.0;
 const flyerATrack = {
-  pos: track([[0, [0, -0.5, 3.0]], [FA, [0, -0.5, 3.0]], [FA + 0.45, [-0.5, -0.05, 4.2], 'outExpo'], [22.2, [-0.55, 0.0, 4.4]], [22.6, [-OFF, 0.2, 4.6], 'in']]),
-  rot: track([[0, [0, 0, 0]], [FA, [0, 0, 0]], [FA + 0.45, [0.05, 0.55, 0.08], 'outExpo'], [22.2, [0.02, 0.6, 0.06]], [22.6, [0, 1.4, 0], 'in']]),
-  scale: track([[0, 0.25], [FA, 0.25], [FA + 0.45, 0.6, 'outExpo']]),
-  vis: t => t >= FA && t < 22.6,
+  pos: track([[0, [0, 1.25, -0.6]], [FA, [0, 1.25, -0.6]], [FA + 0.5, [-0.5, 1.75, 1.4], 'outExpo'], [19.6, [-0.55, 1.78, 1.5]], [20.0, [-4, 2.2, 1.5], 'in']]),
+  rot: track([[0, [0, 0, 0]], [FA, [0, 0, 0]], [FA + 0.5, [0.04, 0.45, 0.06], 'outExpo'], [19.6, [0.02, 0.5, 0.05]], [20.0, [0, 1.3, 0], 'in']]),
+  scale: track([[0, 0.2], [FA, 0.2], [FA + 0.5, 0.5, 'outExpo']]),
+  vis: t => t >= FA && t < 20.0,
 };
 const flyerBTrack = {
-  pos: track([[0, [0, -0.5, 3.0]], [FB, [0, -0.5, 3.0]], [FB + 0.45, [0.52, -0.62, 4.3], 'outExpo'], [22.0, [0.5, -0.64, 4.5]],
-    [22.6, [0, -0.78, 4.9], 'outExpo'], [23.6, [0, -0.78, 5.05]], [24.0, [0, -6, 5.35], 'in']]),
-  rot: track([[0, [0, 0, 0]], [FB, [0, 0, 0]], [FB + 0.45, [-0.05, -0.55, -0.06], 'outExpo'], [22.0, [-0.04, -0.5, -0.05]], [22.6, [0, 0, 0], 'outExpo'], [24.0, [0.5, 0, 0], 'in']]),
-  scale: track([[0, 0.25], [FB, 0.25], [FB + 0.45, 0.6, 'outExpo'], [22.6, 0.74, 'outExpo']]),
+  pos: track([[0, [0, 1.25, -0.6]], [FB, [0, 1.25, -0.6]], [FB + 0.5, [0.5, 1.45, 1.6], 'outExpo'], [19.6, [0.5, 1.42, 1.7]],
+    [20.4, [0, 1.3, 2.6], 'outExpo'], [24.0, [0, 1.34, 2.9]]]),
+  rot: track([[0, [0, 0, 0]], [FB, [0, 0, 0]], [FB + 0.5, [-0.04, -0.45, -0.05], 'outExpo'], [19.6, [-0.03, -0.42, -0.04]], [20.4, [0, 0, 0], 'outExpo'], [24.0, [0, 0.04, 0]]]),
+  scale: track([[0, 0.2], [FB, 0.2], [FB + 0.5, 0.5, 'outExpo'], [20.4, 0.6, 'outExpo']]),
   vis: t => t >= FB && t < 24.0,
 };
-
-// screen content timing (textures swap and scroll on beats)
-function stepScroll(t, t0, step, n, amount) { // n eased steps of `amount`, one per `step` seconds starting at t0
-  let s = 0;
-  for (let k = 0; k < n; k++) s += amount * seg(t, t0 + k * step - 0.35, t0 + k * step, E.inOutExpo);
-  return s;
-}
-function updateScreens(t) {
-  // phone
-  if (t < 20) { phone.screen.set(T.phone_home); phone.screen.scroll(stepScroll(t, 11.4, 1.2, 3, 0.055)); }
-  else { phone.screen.set(T.phone_props); phone.screen.scroll(stepScroll(t, 30.0, 0.6, 5, 0.05)); }
-  if (t > drop - 0.5) { phone.screen.set(T.phone_props); phone.screen.scroll(0.18 + 0.12 * seg(t, drop, outro, E.inOut)); }
-  // laptop: publish form fills one field per beat, then ad generator
-  if (t < 19.6) {
-    const fills = ['pub0', 'pub1', 'pub2', 'pub3', 'pub4', 'pub5', 'pub6'];
-    const k = Math.floor((t - 15.0) / B);
-    laptop.screen.set(k < 0 ? T.pub_empty : T[fills[Math.min(k, fills.length - 1)]]);
-    laptop.screen.scroll(0);
-  } else if (t < 25) { laptop.screen.set(T.adgen); laptop.screen.scroll(stepScroll(t, 20.4, 1.2, 2, 0.2)); }
-  else { laptop.screen.set(T.laptop_home); laptop.screen.scroll(0); }
-  // tablet
-  tablet.screen.scroll(stepScroll(t, 26.4, 1.2, 2, 0.28));
-}
-
 function applyTrack(dev, tr, t) {
-  dev.group.visible = tr.vis(t);
-  if (!dev.group.visible) return;
-  dev.group.position.set(...tr.pos(t));
-  dev.group.rotation.set(...tr.rot(t));
-  dev.group.scale.setScalar(tr.scale(t));
+  dev.group.visible = tr.vis(t); if (!dev.group.visible) return;
+  dev.group.position.set(...tr.pos(t)); dev.group.rotation.set(...tr.rot(t)); dev.group.scale.setScalar(tr.scale(t));
 }
 
-// camera: slow continuous drift + punch-ins on hits + shake
+// ------------------------------------------------------------------ CAMERA (slow, heavy, continuous moves; one dive at the match cut)
+const camPos = track([
+  [0, [1.9, 2.0, 17.8]], [mc1 - 1.0, [-1.4, 2.1, 16.2], 'sine'],
+  [mc1, [0, PH, 3.3], 'inExpo'],                                     // dive into the phone screen
+  [mc1 + 0.001, [0, 1.42, 1.65]], [mc1 + 1.3, [1.2, 1.95, 10.2], 'outExpo'], [16.6, [-0.9, 1.75, 9.4], 'sine'],
+  [19.2, [-0.3, 1.7, 8.2], 'sine'], [mc2 - 0.001, [0.3, 1.75, 7.6], 'sine'],
+  [mc2, [1.4, 2.0, 12.0]], [mc2 + 1.0, [1.0, 2.1, 15.2], 'outExpo'], [28.8, [-1.0, 2.05, 14.2], 'sine'],
+  [28.801, [-1.5, 2.0, 16.6]], [31.2, [0.5, 2.05, 15.4], 'sine'], [33.35, [0, 2.6, 20.5], 'in'],
+  [drop, [0.0, 2.35, 18.6], 'outExpo'], [outro - 0.6, [-1.5, 2.15, 16.8], 'sine'], [45, [-1.7, 2.1, 16.4], 'sine'],
+]);
+const camTgt = track([
+  [0, [0, PH + 0.85, 0]], [mc1 - 1.0, [0, PH + 0.8, 0]], [mc1, [0, PH, 0]], [mc1 + 0.001, [0, 1.42, -0.85]],
+  [mc1 + 1.3, [0, 1.75, -0.6], 'outExpo'], [19.2, [0, 1.72, -0.2]], [mc2 - 0.001, [0, 1.7, 0.6]],
+  [mc2, [0, PH + 0.5, 0]], [mc2 + 1.0, [0, PH + 0.8, 0], 'outExpo'], [28.8, [0, PH + 0.78, 0]], [28.801, [0, PH + 0.82, 0]], [33.35, [0, 2.3, 0]],
+  [drop, [0, 2.3, -0.2], 'outExpo'], [45, [0, 2.2, -0.2]],
+]);
 function updateCamera(t) {
-  const driftX = Math.sin(t * 0.21) * 0.18, driftY = Math.sin(t * 0.17 + 1) * 0.1;
-  let z = 10 - 0.6 * seg(t, mc1, 14.4) + 0.6 * seg(t, 14.4, 15.0);
-  z -= 0.9 * seg(t, 31.2, 33.3, E.in);            // build: creep in
-  z += 0.9 * seg(t, 33.3, drop, E.outExpo);
-  z -= 0.5 * seg(t, drop, outro, E.inOut);        // hero slow push
-  const orbit = 0.25 * Math.sin((t - drop) * 0.35) * seg(t, drop, drop + 1.2);
-  const amp = 0.05 * impact(t, 0.18) + 0.012 * seg(t, 31.2, 33.4, E.in) * (t < drop ? 1 : 0);
-  const sx = noise1(t * 38) * amp, sy = noise1(t * 41 + 9) * amp;
-  camera.position.set(driftX + sx + Math.sin(orbit) * z * 0.15, driftY + sy, z);
-  camera.fov = 30 - 2.2 * Math.exp(-Math.max(0, t - drop) / 0.35) * (t >= drop ? 1 : 0);
-  camera.updateProjectionMatrix();
-  camera.lookAt(driftX * 0.4, -0.15, 0);
-  camera.rotation.z += noise1(t * 30 + 3) * amp * 0.25;
-  camera.updateMatrixWorld();
+  const p = camPos(t), g = camTgt(t);
+  const amp = 0.025 * impact(t, 0.2) + 0.006 * seg(t, 31.2, 33.4, E.in) * (t < drop ? 1 : 0);
+  camera.position.set(p[0] + noise1(t * 30) * amp, p[1] + noise1(t * 33 + 7) * amp, p[2]);
+  camera.lookAt(g[0], g[1], g[2]);
+  camera.fov = 26 - 1.5 * Math.exp(-Math.max(0, t - drop) / 0.4) * (t >= drop ? 1 : 0);
+  camera.updateProjectionMatrix(); camera.updateMatrixWorld();
 }
 
-function updateFX(t) {
-  // particles drift upward, swell on hits
-  for (let i = 0; i < N; i++) {
-    let y = pBase[i * 3 + 1] + pVel[i * 3 + 1] * t * 6;
-    y = ((y + 6) % 12 + 12) % 12 - 6;
-    pPos[i * 3] = pBase[i * 3] + pVel[i * 3] * t * 6 + Math.sin(t * 0.7 + i) * 0.05;
-    pPos[i * 3 + 1] = y;
-    pPos[i * 3 + 2] = pBase[i * 3 + 2] + pVel[i * 3 + 2] * t * 6;
+// ------------------------------------------------------------------ LIGHTING per moment
+function updateLights(t) {
+  // the shaft snaps on at the first hit, flickers subtly, kills before the drop, returns full at the drop, fades for the logo
+  let on = seg(t, TL.hook_hits[0] - 0.02, TL.hook_hits[0] + 0.12, E.outExpo);
+  on *= 1 - 0.85 * seg(t, 32.9, 33.5, E.in) * (t < drop ? 1 : 0);
+  on *= 1 - seg(t, outro - 0.5, outro - 0.05, E.in);
+  const pulse = 1 + 0.35 * clamp(impact(t, 0.25), 0, 1.5);
+  const focus = t >= SC.drop[0] ? [0, 1.2, -0.2] : [0, 1.4, 0];
+  key.position.set(5.2, 9.5, 0.5);
+  key.target.position.set(...focus);
+  key.intensity = 300 * on * pulse;
+  fill.position.set(-3, 3.2, 9); fill.target.position.set(0, 1.5, 0); fill.intensity = 34 * on;
+  edge.position.set(-5, 4.5, -5); edge.target.position.set(0, 1.6, 0); edge.intensity = 160 * on * (1 + 0.6 * seg(t, drop, drop + 0.4));
+  amb.intensity = 0.25 * on;
+  const beam = document.getElementById('beam');
+  beam.style.opacity = (on * (0.85 + 0.25 * clamp(impact(t, 0.3), 0, 1))).toFixed(3);
+  beam.style.transform = `translateX(${(Math.sin(t * 0.15) * 18).toFixed(1)}px)`;
+  // dust drifting through the beam
+  for (let i = 0; i < ND; i++) {
+    const y = ((dBase[i * 3 + 1] + t * (0.05 + hash(i) * 0.06)) % 7);
+    dPos[i * 3] = dBase[i * 3] + Math.sin(t * 0.3 + i) * 0.15 + (y - 3) * 0.35;
+    dPos[i * 3 + 1] = y; dPos[i * 3 + 2] = dBase[i * 3 + 2] + Math.cos(t * 0.25 + i * 1.3) * 0.15;
   }
-  pGeo.attributes.position.needsUpdate = true;
-  pMat.opacity = 0.35 + 0.35 * seg(t, mc1, 11) + 0.5 * clamp(impact(t, 0.4)) - 0.2 * seg(t, 4.8, 9.0) * (t < mc1 ? 1 : 0);
-  pMat.size = 0.05 + 0.03 * clamp(impact(t, 0.3));
-  for (let i = 0; i < NB; i++) {
-    bPos[i * 3] = Math.sin(i * 2.4 + t * 0.12) * 2.2; bPos[i * 3 + 1] = ((hash(i + 900) * 9 + t * 0.15) % 9) - 4.5; bPos[i * 3 + 2] = 5 + hash(i + 950) * 2;
-  }
-  bGeo.attributes.position.needsUpdate = true;
-  bMat.opacity = 0.1 * seg(t, 1, 3) + 0.08 * seg(t, drop, drop + 1);
-  // light streak sweeps across devices on match cuts / drop / outro
-  const sweeps = [mc1, 14.4, mc2, drop, TL.drop_hits[1], TL.drop_hits[2], outro];
-  let so = 0, sxp = -8;
-  for (const s of sweeps) if (t >= s - 0.05 && t < s + 0.6) { const p = (t - s + 0.05) / 0.65; so = Math.sin(Math.PI * p) * 0.9; sxp = lerp(-7, 7, p); }
-  streakMat.opacity = so; streak.position.set(sxp, DY + 0.4, 2.5); streak.rotation.z = -0.35;
-  // lights pulse with hits
-  const k = impact(t, 0.35);
-  key.intensity = 55 + 60 * clamp(k, 0, 1.5);
-  rimL.intensity = rimR.intensity = 25 + 50 * clamp(k, 0, 1.5) + 25 * seg(t, drop, drop + 0.5);
-  key.position.set(4 + Math.sin(t * 0.3) * 2, 6, 7);
-  // glare moves with device rotation
-  for (const d of [phone, tablet, laptop]) d.glare.map && (d.glare.opacity = 0.18 + 0.25 * Math.abs(Math.sin(d.group.rotation.y * 2 + t * 0.2)));
-  GLARE.offset.x = Math.sin(t * 0.4) * 0.3;
-  // flash overlay + background warmth
-  const flash = Math.min(1, 0.55 * clamp(impact(t, 0.12), 0, 2)) * (t < 0.55 ? 0 : 1);
+  dGeo.attributes.position.needsUpdate = true;
+  dMat.opacity = 0.55 * on;
+  // screens: hook phone is dark until "מחפשים בית?" — then the site wakes up
+  phone.screen.brightness(live(t, 'hook') ? 0.04 + 0.96 * seg(t, TL.hook_hits[1] - 0.05, TL.hook_hits[1] + 0.35, E.outExpo) : 1);
+  const scrFade = 1 - seg(t, outro - 0.5, outro, E.in);
+  for (const d of [laptop, tablet]) d.screen.brightness(scrFade);
+  if (!live(t, 'hook')) phone.screen.brightness(scrFade);
+  // background veil (cut to black for the logo)
+  document.getElementById('veil').style.opacity = seg(t, outro - 0.45, outro - 0.05, E.in).toFixed(3);
+  const flash = 0.35 * clamp(impact(t, 0.1) - 0.2, 0, 1.5) * (t > 33 && t < 37 ? 1 : 0);
   document.getElementById('flash').style.opacity = flash.toFixed(3);
-  const bg = document.getElementById('bg');
-  const warm = 0.35 + 0.65 * seg(t, mc1 - 0.3, mc1 + 0.6) - 0.6 * seg(t, 32.8, 33.5, E.in) * (t < drop ? 1 : 0) + 0.3 * seg(t, drop, drop + 0.3);
-  bg.style.opacity = clamp(warm).toFixed(3);
 }
 
-// project a local point of an object to stage pixels
+// screen content (textures swap / scroll on beats)
+function stepScroll(t, t0, step, n, amount) { let s = 0; for (let k = 0; k < n; k++) s += amount * seg(t, t0 + k * step - 0.4, t0 + k * step, E.inOutExpo); return s; }
+function updateScreens(t) {
+  if (live(t, 'hook')) { phone.screen.set(T.phone_home); phone.screen.scroll(stepScroll(t, 5.4, 1.2, 3, 0.03)); }
+  else { phone.screen.set(T.phone_props); phone.screen.scroll(t >= drop ? 0.2 : stepScroll(t, 30.0, 0.6, 5, 0.045)); }
+  if (t < 16.6) {
+    const fills = ['pub0', 'pub1', 'pub2', 'pub3', 'pub4', 'pub5', 'pub6'];
+    const k = Math.floor((t - 10.8) / B);
+    laptop.screen.set(k < 0 ? T.pub_empty : T[fills[Math.min(k, fills.length - 1)]]); laptop.screen.scroll(0);
+  } else if (t < 30) { laptop.screen.set(T.adgen); laptop.screen.scroll(stepScroll(t, 19.2, 1.2, 2, 0.18)); }
+  else { laptop.screen.set(T.laptop_home); laptop.screen.scroll(0); }
+  tablet.screen.scroll(t >= drop ? 0 : stepScroll(t, 26.4, 1.2, 2, 0.28));
+}
+
+// ------------------------------------------------------------------ projection helper + SVG (stopwatch, seal → stamp match cut)
 const _v = new THREE.Vector3();
-function project(obj, x, y, z = 0) {
-  _v.set(x, y, z); obj.localToWorld(_v); _v.project(camera);
-  return [(_v.x + 1) / 2 * W, (1 - _v.y) / 2 * H];
-}
-
-// ------------------------------------------------------------------ SVG graphics (gold line → phone match cut, stopwatch, seal → stamp)
+function project(obj, x, y, z = 0) { _v.set(x, y, z); obj.localToWorld(_v); _v.project(camera); return [(_v.x + 1) / 2 * W, (1 - _v.y) / 2 * H]; }
 const svgNS = 'http://www.w3.org/2000/svg';
 const root = document.getElementById('svgRoot');
 function el(tag, attrs) { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); root.appendChild(e); return e; }
-const goldRect = el('rect', { fill: 'none', stroke: 'url(#g)', 'stroke-width': 5 });
-const watchRing = el('circle', { fill: 'none', stroke: 'url(#g)', 'stroke-width': 7, 'stroke-linecap': 'round' });
-const watchTrack = el('circle', { fill: 'none', stroke: 'rgba(230,180,90,.18)', 'stroke-width': 7 });
-const ticks = []; for (let i = 0; i < 30; i++) ticks.push(el('line', { stroke: 'url(#g)', 'stroke-width': 3, 'stroke-linecap': 'round' }));
-const seal = el('circle', { fill: 'none', stroke: 'url(#g)', 'stroke-width': 6 });
-const seal2 = el('circle', { fill: 'none', stroke: 'url(#g)', 'stroke-width': 2 });
-const check = el('path', { fill: 'none', stroke: 'url(#g)', 'stroke-width': 9, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-const stampTxt = el('text', { fill: '#f3cf86', 'font-family': 'Heebo', 'font-weight': 800, 'text-anchor': 'middle', direction: 'rtl' });
+const watchTrack = el('circle', { fill: 'none', stroke: 'rgba(255,255,255,.14)', 'stroke-width': 3 });
+const watchRing = el('circle', { fill: 'none', stroke: 'url(#g)', 'stroke-width': 4, 'stroke-linecap': 'round' });
+const ticks = []; for (let i = 0; i < 60; i++) ticks.push(el('line', { stroke: '#e8dcc2', 'stroke-width': i % 5 ? 1.5 : 3, 'stroke-linecap': 'round' }));
+const seal = el('circle', { fill: 'none', stroke: 'url(#g)', 'stroke-width': 4 });
+const seal2 = el('circle', { fill: 'none', stroke: 'rgba(232,210,160,.5)', 'stroke-width': 1.5 });
+const check = el('path', { fill: 'none', stroke: 'url(#g)', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+const stampTxt = el('text', { fill: '#eadbb6', 'font-family': 'Frank', 'font-weight': 700, 'text-anchor': 'middle', direction: 'rtl', 'letter-spacing': '2' });
 stampTxt.textContent = 'מאושר';
-
-let MC1_RECT = null; // phone screen rect at the match-cut instant (computed once)
-function phoneScreenRect() {
-  const s = phone.screen;
-  const a = project(s.mesh, -s.w / 2, s.h / 2), b = project(s.mesh, s.w / 2, -s.h / 2);
-  return { x: a[0], y: a[1], w: b[0] - a[0], h: b[1] - a[1] };
-}
-
+let HERO = [540, 1250];
 function updateSVG(t) {
-  // 1) gold line: draws on first hit, holds under the hook, then becomes a rectangle → phone screen (match cut 1)
-  const lineW = 760 * seg(t, 0.0, 0.6, E.outExpo) * (1 - 0.35 * seg(t, 4.8, 8.4));
-  let r = { x: 540 - lineW / 2, y: 1080, w: lineW, h: 0, rx: 0 };
-  if (t > 8.85 && MC1_RECT) {
-    const mid = { x: 110, y: 760, w: 860, h: 520, rx: 26 };
-    const p1 = seg(t, 8.85, 9.25, E.inOutExpo), p2 = seg(t, 9.25, mc1, E.inOutExpo);
-    const tgt = { ...MC1_RECT, rx: 46 };
-    const a = p2 > 0 ? mid : r, b = p2 > 0 ? tgt : mid, p = p2 > 0 ? p2 : p1;
-    r = { x: lerp(a.x, b.x, p), y: lerp(a.y, b.y, p), w: lerp(a.w, b.w, p), h: lerp(a.h, b.h, p), rx: lerp(a.rx, b.rx, p) };
-  }
-  const rectOpacity = t < mc1 ? 1 : 1 - seg(t, mc1, mc1 + 0.35);
-  goldRect.setAttribute('x', r.x); goldRect.setAttribute('y', r.y); goldRect.setAttribute('width', Math.max(0, r.w));
-  goldRect.setAttribute('height', Math.max(0.01, r.h)); goldRect.setAttribute('rx', r.rx);
-  goldRect.setAttribute('opacity', (lineW > 1 || t > 8.85 ? rectOpacity : 0).toFixed(3));
-
-  // 2) stopwatch around "30"
-  const wOn = seg(t, 17.85, 18.0, E.outExpo) * (1 - seg(t, 18.95, 19.15, E.in));
-  const cx = 540, cy = 700, R = 205 * (0.6 + 0.4 * seg(t, 17.8, 18.05, E.outBack));
-  const prog = seg(t, 18.0, 18.95, E.lin);
-  const circ = 2 * Math.PI * R;
-  for (const c of [watchRing, watchTrack]) { c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', R); }
-  watchRing.setAttribute('stroke-dasharray', `${circ * prog} ${circ}`);
-  watchRing.setAttribute('transform', `rotate(-90 ${cx} ${cy})`);
-  watchRing.setAttribute('opacity', wOn); watchTrack.setAttribute('opacity', wOn);
+  // stopwatch around "30"
+  const wOn = seg(t, 14.55, 14.75, E.outExpo) * (1 - seg(t, 16.35, 16.6, E.in));
+  const cx = 540, cy = 505, R = 175 * (0.85 + 0.15 * seg(t, 14.55, 14.8, E.outBack));
+  const prog = seg(t, 14.7, 16.4, E.lin), circ = 2 * Math.PI * R;
+  for (const c of [watchRing, watchTrack]) { c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', R); c.setAttribute('opacity', wOn); }
+  watchRing.setAttribute('stroke-dasharray', `${circ * prog} ${circ}`); watchRing.setAttribute('transform', `rotate(-90 ${cx} ${cy})`);
   ticks.forEach((l, i) => {
-    const a = i / 30 * Math.PI * 2 - Math.PI / 2, r0 = R + 18, r1 = R + (i % 5 === 0 ? 40 : 28);
+    const a = i / 60 * Math.PI * 2 - Math.PI / 2, r0 = R + 14, r1 = R + (i % 5 === 0 ? 30 : 22);
     l.setAttribute('x1', cx + Math.cos(a) * r0); l.setAttribute('y1', cy + Math.sin(a) * r0);
     l.setAttribute('x2', cx + Math.cos(a) * r1); l.setAttribute('y2', cy + Math.sin(a) * r1);
-    l.setAttribute('opacity', wOn * (i / 30 <= prog ? 1 : 0.25));
+    l.setAttribute('opacity', wOn * (i / 60 <= prog ? 0.95 : 0.2));
   });
-
-  // 3) seal: draws around the hero flyer, then (match cut 2) shrinks onto a property card on the tablet and becomes the stamp
-  const sealDraw = seg(t, 23.0, 23.45, E.outExpo);
-  let sx = 540, sy = 1230, sr = 330;
+  // seal: draws around the hero flyer, then (match cut 2) shrinks onto a card on the tablet = approval stamp
+  const sealDraw = seg(t, 22.2, 22.75, E.outExpo);
+  if (t < 23.55 && flyerB.group.visible) HERO = project(flyerB.front, 0, 0, 0.01);
+  const hero = HERO;
+  let sx = hero[0], sy = hero[1], sr = 300;
   if (t > 23.6) {
-    const tgt = project(tablet.screen.mesh, 0.3, 0.2, 0.01);
-    const p = seg(t, 23.6, 24.15, E.inOutExpo);
-    sx = lerp(540, tgt[0], p); sy = lerp(1230, tgt[1], p); sr = lerp(330, 95, p);
-    if (t > 24.15) { sx = tgt[0]; sy = tgt[1]; sr = 95; }
+    const tgt = tablet.group.visible ? project(tablet.screen.mesh, 0.3, 0.25, 0.01) : [540, 1200];
+    const p = seg(t, 23.6, 24.2, E.inOutExpo);
+    sx = lerp(hero[0], tgt[0], p); sy = lerp(hero[1], tgt[1], p); sr = lerp(300, 80, p);
   }
-  // stamp lands on the beat at 25.2 with a squash
-  const land = TL.drop_hits && 25.2;
-  const stamp = seg(t, land - 0.25, land, E.in);
-  const squash = t > land ? 1 + 0.25 * Math.exp(-(t - land) * 10) * Math.cos((t - land) * 30) : 1;
-  const sealOn = (t >= 23.0 && t < 28.6 ? 1 : 0) * (1 - seg(t, 28.3, 28.6));
+  const land = 25.2, stamp = seg(t, land - 0.25, land, E.in);
+  const squash = t > land ? 1 + 0.2 * Math.exp(-(t - land) * 10) * Math.cos((t - land) * 30) : 1;
+  const sealOn = (t >= 22.2 && t < 28.5 ? 1 : 0) * (1 - seg(t, 28.2, 28.5));
   const C = 2 * Math.PI * sr;
   seal.setAttribute('cx', sx); seal.setAttribute('cy', sy); seal.setAttribute('r', sr);
-  seal.setAttribute('stroke-dasharray', `${C * sealDraw} ${C}`); seal.setAttribute('transform', `rotate(-90 ${sx} ${sy})`);
-  seal.setAttribute('opacity', sealOn);
-  seal2.setAttribute('cx', sx); seal2.setAttribute('cy', sy); seal2.setAttribute('r', sr * 0.86 * (t > 24.15 ? squash : 1));
-  seal2.setAttribute('opacity', sealOn * seg(t, 24.0, 24.3));
-  const ck = stamp * sealOn;
-  const s = sr / 95 * (t > 24.15 ? squash : 1);
-  check.setAttribute('d', `M ${sx - 38 * s} ${sy - 4 * s} L ${sx - 10 * s} ${sy + 24 * s} L ${sx + 40 * s} ${sy - 30 * s}`);
-  check.setAttribute('stroke-dasharray', `${150 * s * stamp} 400`); check.setAttribute('opacity', ck);
-  stampTxt.setAttribute('x', sx); stampTxt.setAttribute('y', sy + sr + 52); stampTxt.setAttribute('font-size', 40);
-  stampTxt.setAttribute('opacity', ck);
+  seal.setAttribute('stroke-dasharray', `${C * sealDraw} ${C}`); seal.setAttribute('transform', `rotate(-90 ${sx} ${sy})`); seal.setAttribute('opacity', sealOn);
+  seal2.setAttribute('cx', sx); seal2.setAttribute('cy', sy); seal2.setAttribute('r', sr * 0.86 * (t > 24.2 ? squash : 1)); seal2.setAttribute('opacity', sealOn * seg(t, 24.0, 24.3));
+  const s = sr / 80 * (t > 24.2 ? squash : 1), ck = stamp * sealOn;
+  check.setAttribute('d', `M ${sx - 32 * s} ${sy - 3 * s} L ${sx - 8 * s} ${sy + 20 * s} L ${sx + 34 * s} ${sy - 25 * s}`);
+  check.setAttribute('stroke-dasharray', `${130 * s * stamp} 400`); check.setAttribute('opacity', ck);
+  stampTxt.setAttribute('x', sx); stampTxt.setAttribute('y', sy + sr + 50); stampTxt.setAttribute('font-size', 42); stampTxt.setAttribute('opacity', ck);
 }
 
-// ------------------------------------------------------------------ kinetic typography
+// ------------------------------------------------------------------ kinetic typography (big, elegant, auto-fit to frame width)
 const textRoot = document.getElementById('text');
 const WORDS = [];
+const LINES = [];
 for (const L of CAPTIONS) {
-  const div = document.createElement('div');
-  div.className = 'line';
-  div.style.top = L.y + 'px';
-  div.style.fontSize = L.size + 'px';
-  if (L.lh) div.style.lineHeight = L.lh;
-  textRoot.appendChild(div);
+  const div = document.createElement('div'); div.className = 'line';
+  div.style.top = L.y + 'px'; div.style.fontSize = L.size + 'px'; if (L.lh) div.style.lineHeight = L.lh;
+  textRoot.appendChild(div); LINES.push({ div, L });
   for (const w of L.words) {
     const s = document.createElement('span');
-    s.className = 'w ' + (w.cls || L.cls || 'heavy');
-    s.textContent = w.txt;
-    div.appendChild(s);
+    s.className = 'w ' + (w.cls || L.cls || 'serif'); s.textContent = w.txt; div.appendChild(s);
     WORDS.push({ el: s, line: L, w, gold: (' ' + s.className + ' ').includes(' gold ') });
   }
 }
-const GOLD_SHADOW = 'drop-shadow(0 0 22px rgba(240,190,100,.5)) drop-shadow(0 8px 18px rgba(0,0,0,.7))';
-
-function wordState(t, land, enter, exitT, exitType, dur = 0.28) {
+const GOLD_SHADOW = 'drop-shadow(0 0 16px rgba(230,200,140,.35)) drop-shadow(0 6px 22px rgba(0,0,0,.85))';
+const WHITE_SHADOW = 'drop-shadow(0 6px 24px rgba(0,0,0,.9))';
+function wordState(t, land, enter, exitT, exitType, dur = 0.3) {
   if (t < land - dur) return null;
-  let tx = 0, ty = 0, sx = 1, sy = 1, rot = 0, op = 1, blur = 0;
+  let tx = 0, ty = 0, sx = 1, sy = 1, op = 1, blur = 0, ls = 0;
   if (t < land) {
     const p = E.in(clamp((t - (land - dur)) / dur)), q = 1 - p;
     switch (enter) {
-      case 'drop': ty = -340 * q; sy = 1 + 1.4 * q; sx = 1 - 0.35 * q; blur = 16 * q; op = Math.min(1, p * 2); break;
-      case 'rise': ty = 260 * q; sy = 1 + 1.1 * q; sx = 1 - 0.3 * q; blur = 14 * q; op = Math.min(1, p * 2); break;
-      case 'zoom': sx = sy = 1 + 2.8 * q; blur = 22 * q; op = p; break;
-      case 'side': tx = 560 * q; sx = 1 + 1.3 * q; sy = 1 - 0.35 * q; blur = 18 * q; op = Math.min(1, p * 2); break;
-      case 'sideL': tx = -560 * q; sx = 1 + 1.3 * q; sy = 1 - 0.35 * q; blur = 18 * q; op = Math.min(1, p * 2); break;
-      case 'stretch': sx = 0.12 + 0.88 * p; sy = 1 + 1.7 * q; blur = 10 * q; op = Math.min(1, p * 3); break;
-      case 'fade': op = p; blur = 8 * q; ty = 30 * q; break;
+      case 'drop': ty = -300 * q; sy = 1 + 1.2 * q; sx = 1 - 0.3 * q; blur = 14 * q; op = Math.min(1, p * 2); break;
+      case 'rise': ty = 240 * q; sy = 1 + 1.0 * q; sx = 1 - 0.25 * q; blur = 12 * q; op = Math.min(1, p * 2); break;
+      case 'zoom': sx = sy = 1 + 2.2 * q; blur = 20 * q; op = p; break;
+      case 'side': tx = 520 * q; sx = 1 + 1.2 * q; sy = 1 - 0.3 * q; blur = 16 * q; op = Math.min(1, p * 2); break;
+      case 'stretch': sx = 0.15 + 0.85 * p; sy = 1 + 1.5 * q; blur = 10 * q; op = Math.min(1, p * 3); break;
+      case 'fade': op = p; blur = 10 * q; ty = 26 * q; break;
     }
   } else {
     const d = t - land;
-    if (d < 0.09) { const sq = Math.sin(Math.PI * d / 0.09); sy = 1 - 0.24 * sq; sx = 1 + 0.15 * sq; ty = 6 * sq; }
-    else { const e = d - 0.09, sp = Math.exp(-e * 8) * Math.sin(e * 32); sy = 1 + 0.08 * sp; sx = 1 - 0.045 * sp; ty = -10 * sp; }
+    if (d < 0.09) { const sq = Math.sin(Math.PI * d / 0.09); sy = 1 - 0.2 * sq; sx = 1 + 0.12 * sq; ty = 5 * sq; }
+    else { const e = d - 0.09, sp = Math.exp(-e * 9) * Math.sin(e * 30); sy = 1 + 0.06 * sp; sx = 1 - 0.035 * sp; ty = -8 * sp; }
   }
   if (exitT != null && t > exitT) {
     const p = E.in(clamp((t - exitT) / 0.3));
     switch (exitType) {
-      case 'up': ty -= 300 * p; sy *= 1 + 0.9 * p; op *= 1 - p; blur += 16 * p; break;
-      case 'down': ty += 300 * p; sy *= 1 + 0.9 * p; op *= 1 - p; blur += 16 * p; break;
-      case 'shrink': sx *= 1 - 0.45 * p; sy *= 1 - 0.45 * p; op *= 1 - p; blur += 8 * p; break;
-      case 'flat': sy *= Math.max(0.02, 1 - p); sx *= 1 + 0.25 * p; op *= p > 0.97 ? 0 : 1; break;
-      case 'zoomout': sx *= 1 + 2.2 * p; sy *= 1 + 2.2 * p; op *= 1 - p; blur += 24 * p; break;
-      case 'suck': sx *= 1 - 0.95 * p; sy *= 1 - 0.95 * p; op *= 1 - p * p; blur += 10 * p; break;
-      case 'left': tx -= 700 * p; sx *= 1 + 1.2 * p; op *= 1 - p; blur += 18 * p; break;
+      case 'up': ty -= 260 * p; sy *= 1 + 0.8 * p; op *= 1 - p; blur += 16 * p; break;
+      case 'down': ty += 260 * p; op *= 1 - p; blur += 16 * p; break;
+      case 'shrink': sx *= 1 - 0.4 * p; sy *= 1 - 0.4 * p; op *= 1 - p; blur += 8 * p; break;
+      case 'zoomout': sx *= 1 + 1.8 * p; sy *= 1 + 1.8 * p; op *= 1 - p; blur += 22 * p; break;
+      case 'suck': sx *= 1 - 0.9 * p; sy *= 1 - 0.9 * p; op *= 1 - p * p; blur += 10 * p; break;
+      case 'left': tx -= 640 * p; sx *= 1 + 1.1 * p; op *= 1 - p; blur += 18 * p; break;
+      case 'fade': op *= 1 - p; blur += 8 * p; break;
     }
   }
-  return { tx, ty, sx, sy, rot, op, blur };
+  return { tx, ty, sx, sy, op, blur };
 }
-
 function updateText(t) {
   for (const W_ of WORDS) {
     const { el: e, line: L, w } = W_;
     const st = wordState(t, w.t, w.enter || L.enter || 'drop', L.out, L.outType || 'up', w.dur || L.dur);
     if (!st || st.op <= 0.001) { e.style.opacity = 0; continue; }
-    let op = st.op;
-    if (L.dimTo != null) op *= lerp(1, L.dimTo, seg(t, w.t, L.out, E.inOut));
-    e.style.opacity = op.toFixed(3);
+    e.style.opacity = st.op.toFixed(3);
     e.style.transform = `translate(${st.tx.toFixed(1)}px, ${st.ty.toFixed(1)}px) scale(${st.sx.toFixed(4)}, ${st.sy.toFixed(4)})`;
     const blur = st.blur > 0.3 ? `blur(${st.blur.toFixed(1)}px) ` : '';
-    e.style.filter = W_.gold ? blur + GOLD_SHADOW : (blur || 'none');
+    e.style.filter = blur + (W_.gold ? GOLD_SHADOW : WHITE_SHADOW);
+  }
+  // top shade keeps captions readable over the set
+  const anyText = WORDS.some(x => x.el.style.opacity > 0.01);
+  const shade = document.getElementById('shade');
+  shade.style.opacity = '1';
+}
+function fitLines() {
+  for (const { div, L } of LINES) {
+    for (const s of div.children) { s.style.transform = 'none'; s.style.opacity = 1; s.style.filter = 'none'; }
+    const maxW = L.maxW || 960;
+    if (div.scrollWidth > maxW) div.style.fontSize = (L.size * maxW / div.scrollWidth).toFixed(1) + 'px';
+    const r = [...div.children].reduce((a, s) => a + s.getBoundingClientRect().width, 0);
+    if (r > maxW) div.style.fontSize = (parseFloat(div.style.fontSize) * maxW / r).toFixed(1) + 'px';
   }
 }
 
-// logo build (outro): wipe up + light sweep
+// logo on black: soft wipe + slow light pass
 function updateLogo(t) {
   const lg = document.getElementById('logo');
-  const p = seg(t, outro - 0.05, outro + 0.9, E.outExpo);
-  lg.style.opacity = (seg(t, outro - 0.1, outro + 0.15)).toFixed(3);
-  const sc = 1.25 - 0.25 * p;
-  lg.style.transform = `translateX(-50%) scale(${sc.toFixed(4)})`;
-  lg.style.clipPath = `inset(${(100 - 100 * seg(t, outro - 0.05, outro + 0.6, E.outExpo)).toFixed(2)}% 0 0 0)`;
-  const glow = 10 + 40 * Math.exp(-Math.max(0, t - outro) / 0.5) * (t >= outro ? 1 : 0);
-  lg.style.filter = `drop-shadow(0 0 ${glow.toFixed(1)}px rgba(255,200,110,.75)) brightness(${(1 + 0.6 * Math.exp(-Math.max(0, t - outro) / 0.4) * (t >= outro ? 1 : 0)).toFixed(3)})`;
+  const p = seg(t, outro - 0.05, outro + 1.2, E.outExpo);
+  lg.style.opacity = seg(t, outro - 0.1, outro + 0.3).toFixed(3);
+  lg.style.transform = `translateX(-50%) scale(${(1.12 - 0.12 * p).toFixed(4)})`;
+  lg.style.clipPath = `inset(${(100 - 100 * seg(t, outro - 0.05, outro + 0.8, E.outExpo)).toFixed(2)}% 0 0 0)`;
+  const glow = 6 + 26 * Math.exp(-Math.max(0, t - outro) / 0.6) * (t >= outro ? 1 : 0);
+  lg.style.filter = `drop-shadow(0 0 ${glow.toFixed(1)}px rgba(255,215,150,.55))`;
+  const sh = document.getElementById('shine');
+  const sp = seg(t, outro + 0.5, outro + 2.0, E.inOut);
+  sh.style.opacity = (sp > 0 && sp < 1 ? 1 : 0).toString();
+  sh.style.backgroundPosition = `${(100 - sp * 100).toFixed(1)}% 0`;
 }
 
 // ------------------------------------------------------------------ main seek
 function seek(t) {
+  layout(t);
+  applyTrack(flyerA, flyerATrack, t); applyTrack(flyerB, flyerBTrack, t);
   updateScreens(t);
-  applyTrack(phone, phoneTrack, t);
-  applyTrack(laptop, laptopTrack, t);
-  applyTrack(tablet, tabletTrack, t);
-  applyTrack(flyerA, flyerATrack, t);
-  applyTrack(flyerB, flyerBTrack, t);
   updateCamera(t);
   scene.updateMatrixWorld(true);
-  if (!MC1_RECT) {
-    // phone pose at the match-cut instant (camera state at mc1)
-    updateCamera(mc1); applyTrack(phone, phoneTrack, mc1); scene.updateMatrixWorld(true);
-    MC1_RECT = phoneScreenRect();
-    updateCamera(t); applyTrack(phone, phoneTrack, t); scene.updateMatrixWorld(true);
-  }
-  // match cut 1: phone fades in exactly as the gold rectangle snaps onto its screen
-  const ph = seg(t, mc1 - 0.02, mc1 + 0.25);
-  phone.screen.mat.opacity = ph;
-  updateFX(t);
+  updateLights(t);
   updateSVG(t);
   updateText(t);
   updateLogo(t);
   renderer.render(scene, camera);
 }
 
-await document.fonts.load('900 100px Heebo', 'אבג');
-await document.fonts.load('800 100px Heebo', 'אבג');
-await document.fonts.load('300 100px Heebo', 'אבג');
-await document.fonts.load('700 100px Frank', 'אבג');
-await document.fonts.load('600 100px Cormorant', 'ABH');
-await document.fonts.load('800 100px HeeboLatin', 'abc');
+for (const f of ['900 100px Heebo', '800 100px Heebo', '300 100px Heebo', '700 100px Frank', '500 100px Frank', '600 100px Cormorant', '800 100px HeeboLatin'])
+  await document.fonts.load(f, 'אבג ABH abc');
 await document.fonts.ready;
 await new Promise(r => { const i = document.getElementById('logo'); i.complete ? r() : (i.onload = r); });
-
+fitLines();
 window.seek = seek;
 window.TIMELINE = TL;
 window.READY = true;
