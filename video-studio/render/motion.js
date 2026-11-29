@@ -3,6 +3,7 @@
 const id = new URLSearchParams(location.search).get('m');
 const TL = await (await fetch(`../motion/${id}/timeline.json`)).json();
 const { CAPTIONS, SCENE } = await import(`../motion/${id}/scene.js`);
+const K = TL.timeScale || 1;   // scenes are authored in 'visual time'; real time = visual * K (slows everything uniformly)
 
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -25,7 +26,9 @@ function setA(e, attrs) { for (const k in attrs) e.setAttribute(k, attrs[k]); }
 // stroke-draw helper: draw(e, p) reveals a path from 0..1
 function prepDraw(e) { const L = e.getTotalLength ? e.getTotalLength() : 1000; e.setAttribute('stroke-dasharray', `${L} ${L}`); e._L = L; return e; }
 function draw(e, p) { e.setAttribute('stroke-dashoffset', (e._L * (1 - clamp(p))).toFixed(1)); }
-const api = { el, setA, prepDraw, draw, seg, E, clamp, lerp, hash, TL, fg, bg };
+// pen tracer: point on a path at progress p (for a glowing pen dot that 'draws' the technical drawing)
+function penAt(e, p) { const q = e.getPointAtLength(e._L * clamp(p)); return [q.x, q.y]; }
+const api = { el, setA, prepDraw, draw, penAt, seg, E, clamp, lerp, hash, TL, fg, bg };
 
 // ---------------- background: gold dust + faint technical grid
 const dust = [];
@@ -53,10 +56,13 @@ for (const L of CAPTIONS) {
   const div = document.createElement('div'); div.className = 'line' + (L.align === 'right' ? ' right' : '');
   div.style.top = L.y + 'px'; div.style.fontSize = L.size + 'px';
   if (L.right != null) div.style.right = L.right + 'px';
+  if (L.left != null) div.style.left = L.left + 'px';
   textRoot.appendChild(div); LINES.push({ div, L });
   for (const w of L.words) {
     const s = document.createElement('span'); s.className = 'w ' + (w.cls || L.cls || 'serif'); s.textContent = w.txt; div.appendChild(s);
-    WORDS.push({ el: s, L, w, gold: s.className.includes('gold') });
+    let ul = null;
+    if (w.ul) { s.style.position = 'relative'; ul = document.createElement('i'); ul.className = 'ul'; s.appendChild(ul); }
+    WORDS.push({ el: s, L, w, ul, gold: s.className.includes('gold') });
   }
 }
 const GOLD_SHADOW = 'drop-shadow(0 0 16px rgba(235,200,130,.35)) drop-shadow(0 6px 20px rgba(0,0,0,.9))';
@@ -64,7 +70,7 @@ const WHITE_SHADOW = 'drop-shadow(0 5px 22px rgba(0,0,0,.95))';
 function wordState(t, land, enter, exitT, exitType, dur = 0.3) {
   if (enter === 'none') { if (exitT != null && t > exitT + 0.3) return null; }
   else if (t < land - dur) return null;
-  let tx = 0, ty = 0, sx = 1, sy = 1, op = 1, blur = 0;
+  let tx = 0, ty = 0, sx = 1, sy = 1, op = 1, blur = 0, rot = 0, ls = 0, rx = 0;
   if (enter !== 'none' && t < land) {
     const p = E.in(clamp((t - (land - dur)) / dur)), q = 1 - p;
     switch (enter) {
@@ -74,10 +80,14 @@ function wordState(t, land, enter, exitT, exitType, dur = 0.3) {
       case 'side': tx = 460 * q; sx = 1 + 1.1 * q; sy = 1 - 0.28 * q; blur = 14 * q; op = Math.min(1, p * 2); break;
       case 'stretch': sx = 0.15 + 0.85 * p; sy = 1 + 1.4 * q; blur = 8 * q; op = Math.min(1, p * 3); break;
       case 'fade': op = p; blur = 8 * q; ty = 24 * q; break;
+      case 'slam': sx = sy = 1 + 3.2 * q; rot = -9 * q; blur = 20 * q; op = Math.min(1, p * 1.5); break;
+      case 'track': ls = 0.9 * q; op = p; blur = 6 * q; break;
+      case 'flip': rx = 88 * q; op = Math.min(1, p * 2); ty = -30 * q; break;
     }
   } else if (enter !== 'none') {
     const d = t - land;
-    if (d < 0.08) { const sq = Math.sin(Math.PI * d / 0.08); sy = 1 - 0.18 * sq; sx = 1 + 0.1 * sq; ty = 5 * sq; }
+    const big = enter === 'slam' ? 1.8 : 1;
+    if (d < 0.08) { const sq = Math.sin(Math.PI * d / 0.08); sy = 1 - 0.18 * big * sq; sx = 1 + 0.1 * big * sq; ty = 5 * sq; }
     else { const e = d - 0.08, sp = Math.exp(-e * 10) * Math.sin(e * 30); sy = 1 + 0.05 * sp; sx = 1 - 0.03 * sp; ty = -6 * sp; }
   }
   if (exitT != null && t > exitT) {
@@ -90,20 +100,22 @@ function wordState(t, land, enter, exitT, exitType, dur = 0.3) {
       case 'fade': op *= 1 - p; blur += 6 * p; break;
     }
   }
-  return { tx, ty, sx, sy, op, blur };
+  return { tx, ty, sx, sy, op, blur, rot, ls, rx };
 }
 function updateText(t) {
   for (const W of WORDS) {
     const st = wordState(t, W.w.t, W.w.enter || W.L.enter || 'drop', W.L.out, W.L.outType || 'up', W.w.dur || W.L.dur);
     if (!st || st.op <= 0.001) { W.el.style.opacity = 0; continue; }
     W.el.style.opacity = st.op.toFixed(3);
-    W.el.style.transform = `translate(${st.tx.toFixed(1)}px, ${st.ty.toFixed(1)}px) scale(${st.sx.toFixed(4)}, ${st.sy.toFixed(4)})`;
+    W.el.style.transform = `perspective(900px) translate(${st.tx.toFixed(1)}px, ${st.ty.toFixed(1)}px) rotate(${st.rot.toFixed(2)}deg) rotateX(${st.rx.toFixed(1)}deg) scale(${st.sx.toFixed(4)}, ${st.sy.toFixed(4)})`;
+    W.el.style.letterSpacing = st.ls > 0.001 ? st.ls.toFixed(3) + 'em' : '';
+    if (W.ul) W.ul.style.transform = `scaleX(${seg(t, W.w.t + 0.08, W.w.t + 0.45, E.outExpo).toFixed(3)})`;
     W.el.style.filter = (st.blur > 0.3 ? `blur(${st.blur.toFixed(1)}px) ` : '') + (W.gold ? GOLD_SHADOW : WHITE_SHADOW);
   }
 }
 function fitLines() {
   for (const { div, L } of LINES) {
-    const avail = 1080 - 60 - (L.right != null ? L.right : 60);
+    const avail = 1080 - (L.left != null ? L.left : 60) - (L.right != null ? L.right : 60);
     const r = [...div.children].reduce((a, s) => a + s.getBoundingClientRect().width, 0) + (div.children.length - 1) * L.size * 0.24;
     if (r > avail) div.style.fontSize = (L.size * avail / r).toFixed(1) + 'px';
   }
@@ -124,7 +136,13 @@ function updateFlash(t) {
 }
 
 SCENE.build(api);
-function seek(t) { updateBg(t); SCENE.update(t, api); updateText(t); updateLogo(t); updateFlash(t); }
+const fgEl = document.getElementById('fg'), txEl = document.getElementById('text');
+function seek(rt) {
+  const t = rt / K;
+  updateBg(t); SCENE.update(t, api); updateText(t); updateLogo(t); updateFlash(t);
+  const z = SCENE.zoom ? SCENE.zoom(t) : 1;   // slow push-in per scene
+  fgEl.style.transform = txEl.style.transform = `scale(${z.toFixed(4)})`;
+}
 
 for (const f of ['800 100px Heebo', '300 100px Heebo', '700 100px Frank', '600 100px Cormorant', '800 100px HeeboLatin'])
   await document.fonts.load(f, 'אבג ABH 0123');
