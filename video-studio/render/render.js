@@ -8,9 +8,11 @@ const path = require('path');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
-const TL = JSON.parse(fs.readFileSync(path.join(ROOT, 'timeline.json')));
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i + 1] : d; };
+// --page render/property.html?p=<id> --tl property/<id>/timeline.json  for property status videos
+const TL = JSON.parse(fs.readFileSync(path.join(ROOT, opt('tl', 'timeline.json'))));
+const PAGE = opt('page', 'render/index.html');
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff' };
 function serve() {
@@ -28,7 +30,7 @@ async function openPage(browser, port, scale) {
   const page = await browser.newPage({ viewport: { width: Math.round(1080 * scale), height: Math.round(1920 * scale) }, deviceScaleFactor: 1 });
   page.on('pageerror', e => console.error('PAGE ERROR', e.message));
   page.on('console', m => { if (m.type() === 'error') console.error('CONSOLE', m.text()); });
-  await page.goto(`http://localhost:${port}/render/index.html${args.includes('--vo') ? '?vo' : ''}`);
+  await page.goto(`http://localhost:${port}/${PAGE}${args.includes('--vo') ? (PAGE.includes('?') ? '&vo' : '?vo') : ''}`);
   await page.waitForFunction(() => window.READY === true, null, { timeout: 120000 });
   if (scale !== 1) await page.evaluate(s => { document.getElementById('stage').style.transform = `scale(${s})`; }, scale);
   return page;
@@ -46,7 +48,7 @@ async function shot(page, t, file, scale) {
   const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const scale = parseFloat(opt('scale', '1'));
   if (mode === 'stills') {
-    const out = path.join(ROOT, 'build/stills'); fs.mkdirSync(out, { recursive: true });
+    const out = path.join(ROOT, opt('out', 'build/stills')); fs.mkdirSync(out, { recursive: true });
     const page = await openPage(browser, port, scale);
     for (const t of args[1].split(',').map(Number)) {
       const f = path.join(out, `t_${t.toFixed(2)}.jpg`);

@@ -37,6 +37,21 @@ Aviel's reference: a matte black phone standing on a dark rock, black sand, ONE 
 - Before publishing, read every Hebrew word on a still frame. AI-made flyers in the Drive folder contain typos ("רק_ אצלנו", "חיבור ▲") — never use those images.
 - Phone/WhatsApp: 053-493-9277 · site: abhrealestate.co.il.
 
+## Property status video (15s) — fast template (~10–15 min per apartment)
+One folder per property: `video-studio/property/<id>/` with `photos/`, `src/` (Aviel's walkthrough video), `clips/`, `spec.js` (shots + captions), `timeline.json` (120 BPM, 15s).
+Client media (photos/src/clips) stays OUT of git (private homes) — fetch it from the property's Drive folder each time.
+Example spec: `property/rav-shach/` (HaRav Shach, Beitar Illit, 4 rooms, garden, 3,100,000 ₪, exclusive).
+- Best shots first (view/hero), then living room, rooms, yard; skip bathrooms/storage/clutter and any frame with people or family photos.
+- Cut on every beat; photos get Ken Burns, every cut a punch-in; captions in a frosted band at y≈1000 (also hides text burned into Aviel's edits, e.g. "This.").
+- Structure: hook (view + "דירת גן") → 5–6 feature shots, one word-pair each → build → drop "בבלעדיות" → price → logo + WhatsApp.
+```bash
+cd video-studio; B=property/<id>/build
+ffmpeg -ss 5.6 -t 2 -i property/<id>/src/walk.mp4 -vf "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6" -q:v 3 property/<id>/clips/living/%04d.jpg
+python3 -I audio/music.py property/<id>/timeline.json $B/music.wav
+node render/render.js frames --workers 3 --sub 2 --page "render/property.html?p=<id>" --tl property/<id>/timeline.json --out $B/frames   # ~2 min
+FRAMES=$B/frames TLJ=property/<id>/timeline.json MUSIC=$B/music.wav OUT=$B/<id>_master.mp4 OUTW=$B/<id>_status.mp4 ./finish.sh
+```
+
 ## Files
 | File | Role |
 |---|---|

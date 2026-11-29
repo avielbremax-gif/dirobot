@@ -6,9 +6,11 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 VO="${1:-}"
-OUT=build/ABH_promo_status.mp4
-FPS=$(python3 -c "import json;print(json.load(open('timeline.json'))['fps'])")
-SUB=$(ls build/frames | sed -E 's/.*_([0-9]+)\.jpg/\1/' | sort -u | wc -l)
+# overridable for property videos: FRAMES, TLJ, MUSIC, OUT, OUTW
+FRAMES="${FRAMES:-build/frames}"; TLJ="${TLJ:-timeline.json}"; MUSIC="${MUSIC:-build/music.wav}"
+OUT="${OUT:-build/ABH_promo_status.mp4}"; OUTW="${OUTW:-build/ABH_promo_whatsapp.mp4}"
+FPS=$(python3 -c "import json;print(json.load(open('$TLJ'))['fps'])")
+SUB=$(ls "$FRAMES" | sed -E 's/.*_([0-9]+)\.jpg/\1/' | sort -u | wc -l)
 
 VF="tmix=frames=${SUB}"
 [ "$SUB" -gt 1 ] && VF="$VF,select='eq(mod(n\,${SUB})\,${SUB}-1)'"
@@ -28,14 +30,14 @@ if [ -n "$VO" ]; then
       [2:a]volume=0.5,equalizer=f=2500:t=q:w=1.4:g=-5[mus];
       [mus][sc]sidechaincompress=threshold=0.012:ratio=14:attack=8:release=380:makeup=1[bed];
       [bed][vo]amix=inputs=2:weights='1 2.6':normalize=0,alimiter=limit=0.9,loudnorm=I=-14:TP=-1.5:LRA=11[a]"
-  AIN=(-i "$VO" -i build/music.wav)
+  AIN=(-i "$VO" -i "$MUSIC")
 else
   AF="[1:a]loudnorm=I=-14:TP=-1.5:LRA=9[a]"
-  AIN=(-i build/music.wav)
+  AIN=(-i "$MUSIC")
 fi
 
 ffmpeg -y -hide_banner -loglevel warning -stats \
-  -framerate $((FPS * SUB)) -pattern_type glob -i 'build/frames/f_*.jpg' \
+  -framerate $((FPS * SUB)) -pattern_type glob -i "$FRAMES/f_*.jpg" \
   "${AIN[@]}" \
   -filter_complex "[0:v]${VF}[v];${AF}" -map '[v]' -map '[a]' \
   -r "$FPS" -c:v libx264 -preset slow -crf 18 -maxrate 20M -bufsize 40M -profile:v high -level 4.2 -pix_fmt yuv420p \
@@ -46,5 +48,5 @@ echo "wrote $OUT"
 ffmpeg -y -hide_banner -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v 2600k -maxrate 3200k -bufsize 6400k \
   -pass 1 -an -f mp4 /dev/null && \
 ffmpeg -y -hide_banner -loglevel error -i "$OUT" -c:v libx264 -preset slow -b:v 2600k -maxrate 3200k -bufsize 6400k \
-  -pass 2 -c:a aac -b:a 160k -movflags +faststart build/ABH_promo_whatsapp.mp4 && rm -f ffmpeg2pass-0.log*
-echo "wrote build/ABH_promo_whatsapp.mp4"
+  -pass 2 -c:a aac -b:a 160k -movflags +faststart "$OUTW" && rm -f ffmpeg2pass-0.log*
+echo "wrote $OUTW"

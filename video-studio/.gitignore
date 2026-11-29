@@ -1,3 +1,8 @@
 node_modules/
 build/
 assets/site/
+property/*/clips/
+property/*/photos/
+property/*/src/
+property/*/vf/
+property/*/*.jpg

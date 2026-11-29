@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ABH Property Status Renderer</title>
+<style>
+  @font-face { font-family: 'Heebo'; font-weight: 300; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-300-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 800; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 400; src: url('../node_modules/@fontsource/heebo/files/heebo-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 800; src: url('../node_modules/@fontsource/heebo/files/heebo-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Frank'; font-weight: 700; src: url('../node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Cormorant'; font-weight: 600; src: url('../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+  :root { --g1: #f3e7c9; --g2: #d8bb7c; --g3: #9c7a3c; }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  .layer { position: absolute; inset: 0; overflow: hidden; }
+  .layer img { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 50%; }
+  #leak { position: absolute; inset: -20%; pointer-events: none; mix-blend-mode: screen; opacity: .0;
+          background: radial-gradient(40% 30% at 85% 15%, rgba(255,190,120,.55), rgba(0,0,0,0) 70%),
+                      radial-gradient(35% 25% at 10% 90%, rgba(255,170,90,.35), rgba(0,0,0,0) 70%); }
+  #vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 80% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+  #band { position: absolute; left: 0; right: 0; pointer-events: none; opacity: 0;
+          backdrop-filter: blur(22px) brightness(.55) saturate(.8); -webkit-backdrop-filter: blur(22px) brightness(.55) saturate(.8);
+          -webkit-mask: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+                  mask: linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%); }
+  #text { position: absolute; inset: 0; pointer-events: none; }
+  .line { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: baseline;
+          direction: rtl; gap: 0.24em; white-space: nowrap; line-height: 1.1; }
+  .w { display: inline-block; transform-origin: 50% 85%; }
+  .serif { font-family: 'Frank'; font-weight: 700; color: #f8f5ef; }
+  .heavy { font-family: 'Heebo', 'HeeboLatin'; font-weight: 800; color: #f8f5ef; }
+  .light { font-family: 'Heebo', 'HeeboLatin'; font-weight: 300; color: #e6e0d6; }
+  .latin { font-family: 'Cormorant'; font-weight: 600; letter-spacing: .08em; direction: ltr; color: #f8f5ef; }
+  .url { font-family: 'HeeboLatin'; font-weight: 800; direction: ltr; letter-spacing: .02em; color: #f8f5ef; }
+  .gold { color: transparent !important; background: linear-gradient(180deg, var(--g1) 0%, #ecd49c 40%, var(--g2) 65%, var(--g3) 100%);
+          -webkit-background-clip: text; background-clip: text; }
+  #flash { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen; background: radial-gradient(circle at 50% 52%, rgba(255,246,228,.95) 0%, rgba(255,222,170,.3) 45%, rgba(0,0,0,0) 80%); }
+  #logo { position: absolute; left: 50%; top: 560px; width: 520px; transform: translateX(-50%); opacity: 0; }
+</style>
+<script type="importmap">{ "imports": {} }</script>
+</head>
+<body>
+<div id="stage">
+  <div class="layer" id="A"><img alt=""></div>
+  <div id="leak"></div>
+  <div id="vig"></div>
+  <div id="band"></div>
+  <div id="flash"></div>
+  <img id="logo" src="tex/logo.png" alt="">
+  <div id="text"></div>
+</div>
+<script type="module" src="property.js"></script>
+</body>
+</html>
