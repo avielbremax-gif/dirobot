@@ -90,6 +90,12 @@ WhatsApp version is auto-sized to ~15MB (<16MB) from the duration.
 - Re-render ONLY the changed seconds: delete just those frames and run `render.js frames --from A --to B` (existing frames are skipped).
 - Revisions go out with a quick encode (preset veryfast) as a preview; the full cinematic finish runs once, after approval.
 - Check a still of the fix BEFORE rendering; batch all fixes into one round.
+- Anything expected to take more than 10 minutes: tell Aviel up front, in one short line, roughly how long and why.
+
+## TWO AGENTS — never mix them up
+- Default end card = Aviel: אביאל בן הרוש · WhatsApp 053-493-9277.
+- Yossi version only when asked: render with `?agent=yossi` (יוסי קליין · 052-857-8901). AGENTS map lives at the top of render/captions.js and motion/exclusivity2/scene.js.
+- File names always carry the agent: *_aviel_status.mp4 / *_yossi_status.mp4.
 - Example property-plan video: `motion/rav-shach-potential/` (stylized plan, 4 value-add options, cross-section; disclaimer "להמחשה בלבד · בכפוף להיתרים ואישורים").
 
 ## Sound design instead of music (Aviel is tired of melodies)
