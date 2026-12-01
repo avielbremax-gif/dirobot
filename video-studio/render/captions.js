@@ -1,3 +1,9 @@
+// End card agent: default Aviel; render with ?agent=yossi for Yossi Klein's version.
+const AGENTS = {
+  aviel: { name: ['אביאל', 'בן', 'הרוש'], phone: '053-493-9277' },
+  yossi: { name: ['יוסי', 'קליין'], phone: '052-857-8901' },
+};
+const AGENT = AGENTS[new URLSearchParams(globalThis.location ? location.search : '').get('agent')] || AGENTS.aviel;
 // Kinetic typography v2 — big, elegant, one clear message per moment.
 // Each word lands at `t` seconds (100 BPM grid, beat = 0.6s). y = top of line in px (1080x1920).
 // Lines are auto-shrunk to fit 960px. Keep text in y≈250–720 while a device is on screen.
@@ -72,9 +78,9 @@ export const CAPTIONS = [
   { y: 1290, size: 70, enter: 'stretch', out: null,
     words: [{ txt: 'abhrealestate.co.il', t: 41.4, cls: 'url gold' }] },
   { y: 1395, size: 64, enter: 'rise', out: null,
-    words: [{ txt: 'יוסי', t: 41.7, cls: 'serif gold' }, { txt: 'קליין', t: 41.7, cls: 'serif gold' }] },
+    words: AGENT.name.map(x => ({ txt: x, t: 41.7, cls: 'serif gold' })) },
   { y: 1490, size: 54, enter: 'rise', out: null,
-    words: [{ txt: 'WhatsApp  052-857-8901', t: 42.0, cls: 'url' }] },
+    words: [{ txt: 'WhatsApp  ' + AGENT.phone, t: 42.0, cls: 'url' }] },
   { y: 1580, size: 40, cls: 'light', enter: 'fade', out: null,
     words: [{ txt: 'עסקאות', t: 42.6 }, { txt: '·', t: 42.6 }, { txt: 'נדל״ן', t: 42.6 }, { txt: '·', t: 42.6 }, { txt: 'יזמות', t: 42.6 }] },
 ];
