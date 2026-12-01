@@ -53,9 +53,10 @@ export const CAPTIONS = [
   { y: 690, size: 140, enter: 'flip', out: 54.6, outType: 'up', words: words('זה לתת לנכס שלכם', 52.5, 0.12) },
   { y: 870, size: 170, cls: 'serif gold', enter: 'slam', out: 54.6, outType: 'zoomout', words: [w('מישהו', 53.125), w('שנלחם', 53.44), w('עליו.', 53.75, { ul: true })] },
   { y: 1170, size: 116, enter: 'slam', out: null, words: [w('שוקלים', 55.625), w('למכור?', 55.94, GOLD)] },
-  { y: 1320, size: 60, cls: 'light', enter: 'track', out: null, words: words('בואו נבנה לדירה שלכם תוכנית שיווק.', 56.25, 0.06) },
-  { y: 1420, size: 80, enter: 'stretch', out: null, words: [w('WhatsApp  053-493-9277', 56.875, { cls: 'url gold' })] },
-  { y: 1540, size: 52, cls: 'light', enter: 'track', out: null, words: words('הנכס שלכם, המשימה שלנו.', 57.5, 0.06) },
+  { y: 1300, size: 60, cls: 'light', enter: 'track', out: null, words: words('בואו נבנה לדירה שלכם תוכנית שיווק.', 56.25, 0.06) },
+  { y: 1385, size: 76, enter: 'rise', out: null, words: [w('יוסי', 56.6, GOLD), w('קליין', 56.6, GOLD)] },
+  { y: 1480, size: 80, enter: 'stretch', out: null, words: [w('WhatsApp  052-857-8901', 56.875, { cls: 'url gold' })] },
+  { y: 1590, size: 48, cls: 'light', enter: 'track', out: null, words: words('הנכס שלכם, המשימה שלנו.', 57.5, 0.06) },
 ];
 
 // ---------------------------------------------------------------- graphics

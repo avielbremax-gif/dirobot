@@ -69,10 +69,12 @@ export const CAPTIONS = [
   // ---- CTA
   { y: 330, size: 190, enter: 'drop', out: 40.25, outType: 'fade',
     words: [{ txt: 'פרסמו', t: 38.4, vo: 'cta.0' }, { txt: 'עכשיו', t: 38.7, vo: 'cta.1', cls: 'serif gold' }] },
-  { y: 1300, size: 66, enter: 'stretch', out: null,
+  { y: 1290, size: 70, enter: 'stretch', out: null,
     words: [{ txt: 'abhrealestate.co.il', t: 41.4, cls: 'url gold' }] },
-  { y: 1405, size: 46, enter: 'rise', out: null,
-    words: [{ txt: 'WhatsApp  053-493-9277', t: 42.0, cls: 'url' }] },
-  { y: 1490, size: 40, cls: 'light', enter: 'fade', out: null,
+  { y: 1395, size: 64, enter: 'rise', out: null,
+    words: [{ txt: 'יוסי', t: 41.7, cls: 'serif gold' }, { txt: 'קליין', t: 41.7, cls: 'serif gold' }] },
+  { y: 1490, size: 54, enter: 'rise', out: null,
+    words: [{ txt: 'WhatsApp  052-857-8901', t: 42.0, cls: 'url' }] },
+  { y: 1580, size: 40, cls: 'light', enter: 'fade', out: null,
     words: [{ txt: 'עסקאות', t: 42.6 }, { txt: '·', t: 42.6 }, { txt: 'נדל״ן', t: 42.6 }, { txt: '·', t: 42.6 }, { txt: 'יזמות', t: 42.6 }] },
 ];
