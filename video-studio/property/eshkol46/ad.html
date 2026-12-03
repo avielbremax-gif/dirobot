@@ -16,8 +16,10 @@
   .logo { height:130px; filter:drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
   .pres { font-size:17px; letter-spacing:5px; color:var(--gold2); text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,.8); }
   .he .pres { letter-spacing:1px; font-size:22px; }
-  .head { position:absolute; top:560px; left:0; right:0; text-align:center; z-index:2; }
-  .kicker { font-size:19px; letter-spacing:9px; color:var(--gold2); text-transform:uppercase; }
+  .head::before { content:''; position:absolute; left:50%; top:-40px; width:1150px; height:520px; transform:translateX(-50%); z-index:-1; background:radial-gradient(ellipse at 50% 45%, rgba(8,6,4,.82) 0%, rgba(8,6,4,.55) 45%, rgba(8,6,4,0) 72%); }
+  .menorah { display:block; margin:0 auto 8px; filter:drop-shadow(0 6px 18px rgba(0,0,0,.8)); }
+  .head { position:absolute; top:410px; left:0; right:0; text-align:center; z-index:2; }
+  .kicker { font-size:19px; letter-spacing:6px; color:var(--gold2); text-transform:uppercase; }
   .he .kicker { letter-spacing:2px; font-size:25px; }
   h1 { margin:10px 0 0; font-family:'Cormorant Garamond', serif; font-weight:600; font-size:118px; line-height:.95;
        background:linear-gradient(180deg,#FBEBC2 0%, #D9B66F 55%, #A47E36 100%); -webkit-background-clip:text; color:transparent;
@@ -66,7 +68,21 @@
     <div class="pres" data-en="Presented by ABH Real Estate" data-he="בשיווק ABH נדל״ן"></div>
   </div>
   <div class="head">
-    <div class="kicker" data-en="New Boutique Project" data-he="פרויקט בוטיק חדש"></div>
+    <svg class="menorah" viewBox="0 0 320 150" width="300" height="141">
+ <defs>
+  <linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBEBC2"/><stop offset=".5" stop-color="#D9B66F"/><stop offset="1" stop-color="#8A6424"/></linearGradient>
+  <radialGradient id="fl" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".5" stop-color="#FFC15A"/><stop offset="1" stop-color="#E07A1F"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
+ </defs>
+ <g filter="url(#glow)" opacity=".75"><circle cx="30" cy="34" r="11" fill="#FFB547"/><circle cx="60" cy="34" r="11" fill="#FFB547"/><circle cx="90" cy="34" r="11" fill="#FFB547"/><circle cx="120" cy="34" r="11" fill="#FFB547"/><circle cx="200" cy="34" r="11" fill="#FFB547"/><circle cx="230" cy="34" r="11" fill="#FFB547"/><circle cx="260" cy="34" r="11" fill="#FFB547"/><circle cx="290" cy="34" r="11" fill="#FFB547"/><circle cx="160" cy="14" r="11" fill="#FFB547"/></g>
+ <rect x="18" y="76" width="284" height="7" rx="3.5" fill="url(#mg)"/>
+ <rect x="23" y="62" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="26" y="44" width="8" height="18" fill="#F4EEDF"/><path d="M30 22 C37 32 36 42 30 44 C24 42 23 32 30 22 Z" fill="url(#fl)"/><rect x="53" y="62" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="56" y="44" width="8" height="18" fill="#F4EEDF"/><path d="M60 22 C67 32 66 42 60 44 C54 42 53 32 60 22 Z" fill="url(#fl)"/><rect x="83" y="62" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="86" y="44" width="8" height="18" fill="#F4EEDF"/><path d="M90 22 C97 32 96 42 90 44 C84 42 83 32 90 22 Z" fill="url(#fl)"/><rect x="113" y="62" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="116" y="44" width="8" height="18" fill="#F4EEDF"/><path d="M120 22 C127 32 126 42 120 44 C114 42 113 32 120 22 Z" fill="url(#fl)"/><rect x="193" y="62" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="196" y="44" width="8" height="18" fill="#F4EEDF"/><path d="M200 22 C207 32 206 42 200 44 C194 42 193 32 200 22 Z" fill="url(#fl)"/><rect x="223" y="62" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="226" y="44" width="8" height="18" fill="#F4EEDF"/><path d="M230 22 C237 32 236 42 230 44 C224 42 223 32 230 22 Z" fill="url(#fl)"/><rect x="253" y="62" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="256" y="44" width="8" height="18" fill="#F4EEDF"/><path d="M260 22 C267 32 266 42 260 44 C254 42 253 32 260 22 Z" fill="url(#fl)"/><rect x="283" y="62" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="286" y="44" width="8" height="18" fill="#F4EEDF"/><path d="M290 22 C297 32 296 42 290 44 C284 42 283 32 290 22 Z" fill="url(#fl)"/>
+ <rect x="153" y="42" width="14" height="14" rx="2" fill="url(#mg)"/><rect x="156" y="24" width="8" height="18" fill="#F4EEDF"/>
+ <path d="M160 2 C167 12 166 22 160 24 C154 22 153 12 160 2 Z" fill="url(#fl)"/>
+ <rect x="156" y="56" width="8" height="64" fill="url(#mg)"/>
+ <path d="M120 140 L200 140 L188 120 L132 120 Z" fill="url(#mg)"/>
+</svg>
+    <div class="kicker" data-en="This Chanukah · Light Up a New Home" data-he="בחנוכה הזה · מדליקים אור בבית חדש"></div>
     <h1 data-en="Luxury Living" data-he="יוקרה ברמת אשכול"></h1>
     <div class="place" data-en="in Ramat Eshkol · Jerusalem" data-he="ירושלים"></div>
     <div class="rule"></div>
