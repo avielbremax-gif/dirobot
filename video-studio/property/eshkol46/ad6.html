@@ -115,5 +115,10 @@
   const lang = new URLSearchParams(location.search).get('lang') === 'he' ? 'he' : 'en';
   document.documentElement.lang = lang; document.body.className = lang;
   document.querySelectorAll('[data-en]').forEach(e => e.innerHTML = e.dataset[lang]);
+  // Agent on the footer: default Aviel; ?agent=yossi for Yossi Klein.
+  if (new URLSearchParams(location.search).get('agent') === 'yossi') {
+    document.querySelector('.who').innerHTML = lang === 'he' ? '<b>יוסי קליין</b>ABH נדל״ן · abhrealestate.co.il' : '<b>Yossi Klein</b>ABH Real Estate · abhrealestate.co.il';
+    document.querySelector('.wa .num').textContent = lang === 'he' ? '052-857-8901' : '+972 52-857-8901';
+  }
 </script>
 </body></html>
