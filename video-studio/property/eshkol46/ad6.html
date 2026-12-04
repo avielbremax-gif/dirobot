@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@300;400;500;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#D9B66F; --gold2:#F3DDA5; --ink:#0B0906; --cream:#F4EEDF; --soft:#CFC6B4; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:#000; }
+  .ad { position:relative; width:1080px; height:1350px; overflow:hidden; background:var(--ink); color:var(--cream);
+        font-family:Montserrat, sans-serif; }
+  .he .ad { font-family:Heebo, sans-serif; direction:rtl; }
+  .hero { position:absolute; inset:0 0 auto 0; height:860px; background:url(src/aerial_night.jpg) center 38%/cover; }
+  .hero::after { content:''; position:absolute; inset:0;
+     background:linear-gradient(180deg, rgba(11,9,6,.7) 0%, rgba(11,9,6,0) 26%, rgba(11,9,6,0) 52%, rgba(11,9,6,.85) 82%, var(--ink) 100%); }
+  .top { position:absolute; top:50px; left:66px; right:66px; display:flex; align-items:center; justify-content:space-between; z-index:2; }
+  .top::before { content:''; position:absolute; inset:-44px -60px -40px -60px; z-index:-1; background:linear-gradient(180deg, rgba(11,9,6,.88) 0%, rgba(11,9,6,.55) 60%, rgba(11,9,6,0) 100%); }
+  .logo { height:130px; filter:drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
+  .pres { font-size:17px; letter-spacing:5px; color:var(--gold2); text-transform:uppercase; text-shadow:0 2px 10px rgba(0,0,0,.8); }
+  .he .pres { letter-spacing:1px; font-size:22px; }
+  .head { position:absolute; top:575px; left:0; right:0; text-align:center; z-index:2; }
+  .kicker { font-size:19px; letter-spacing:6px; color:var(--gold2); text-transform:uppercase; }
+  .he .kicker { letter-spacing:2px; font-size:25px; }
+  h1 { margin:10px 0 0; font-family:'Cormorant Garamond', serif; font-weight:600; font-size:96px; line-height:.95;
+       background:linear-gradient(180deg,#FBEBC2 0%, #D9B66F 55%, #A47E36 100%); -webkit-background-clip:text; color:transparent;
+       filter:drop-shadow(0 6px 22px rgba(0,0,0,.7)); }
+  .he h1 { font-family:'Frank Ruhl Libre', serif; font-weight:700; font-size:104px; line-height:1.05; }
+  .place { margin-top:14px; font-size:24px; letter-spacing:4px; color:var(--soft); text-transform:uppercase; }
+  .he .place { letter-spacing:1px; font-size:30px; }
+  .rule { width:120px; height:2px; margin:22px auto 0; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+
+  .offer { position:absolute; top:880px; left:60px; right:60px; z-index:2; border:1.5px solid var(--gold);
+           padding:26px 30px 28px; text-align:center; background:linear-gradient(180deg, rgba(217,182,111,.10), rgba(217,182,111,.02)); }
+  .offer .tag { display:inline-block; position:absolute; top:-17px; left:50%; transform:translateX(-50%); background:var(--ink);
+                padding:0 22px; font-size:19px; letter-spacing:7px; color:var(--gold2); font-weight:600; }
+  .he .offer .tag { letter-spacing:1px; font-size:26px; top:-22px; }
+  .offer .big { font-family:'Cormorant Garamond', serif; font-size:64px; font-weight:700; color:var(--cream); line-height:1; }
+  .he .offer .big { font-family:'Frank Ruhl Libre', serif; font-size:58px; }
+  .offer .big b { color:var(--gold); font-size:1.3em; }
+  .offer .small { margin-top:10px; font-size:25px; color:var(--soft); letter-spacing:.5px; }
+  .he .offer .small { font-size:30px; }
+
+  .feat { position:absolute; top:1068px; left:40px; right:40px; display:flex; justify-content:center; z-index:2; }
+  .feat div { flex:1; text-align:center; font-size:20px; letter-spacing:1px; color:var(--cream); padding:0 8px; line-height:1.3;
+              border-inline-start:1px solid rgba(217,182,111,.35); }
+  .feat div:first-child { border-inline-start:0; }
+  .he .feat div { font-size:24px; letter-spacing:0; line-height:1.2; }
+  .feat i { display:block; font-style:normal; color:var(--gold); font-size:13px; margin-bottom:6px; letter-spacing:3px; }
+
+  .foot { position:absolute; bottom:30px; left:30px; right:30px; height:130px; background:#060504; border-top:1px solid rgba(217,182,111,.4);
+          display:flex; align-items:center; justify-content:space-between; padding:0 60px; z-index:2; }
+  .who { font-size:20px; color:var(--soft); letter-spacing:1px; }
+  .who b { display:block; font-family:'Cormorant Garamond', serif; font-size:36px; color:var(--gold); letter-spacing:.5px; font-weight:700; }
+  .he .who b { font-family:'Frank Ruhl Libre', serif; font-size:36px; }
+  .he .who { font-size:24px; }
+  .wa { text-align:end; }
+  .wa .num { font-size:40px; font-weight:600; color:var(--cream); letter-spacing:1px; direction:ltr; unicode-bidi:isolate; }
+  .wa .lbl { font-size:16px; letter-spacing:5px; color:var(--gold); text-transform:uppercase; }
+  .he .wa .lbl { letter-spacing:1px; font-size:22px; }
+  .disc { position:absolute; bottom:172px; left:0; right:0; text-align:center; font-size:14px; color:#8d8577; letter-spacing:.5px; z-index:2; }
+  .he .disc { font-size:18px; }
+
+  /* ---- luxury touches ---- */
+  .frame { position:absolute; inset:22px; border:1px solid rgba(217,182,111,.55); z-index:5; pointer-events:none; }
+  .frame::before { content:''; position:absolute; inset:7px; border:1px solid rgba(217,182,111,.22); }
+  .corner { position:absolute; width:46px; height:46px; z-index:6; }
+  .corner path { fill:none; stroke:#E8C27A; stroke-width:2; }
+  .c1 { top:14px; left:14px; } .c2 { top:14px; right:14px; transform:scaleX(-1); }
+  .c3 { bottom:14px; left:14px; transform:scaleY(-1); } .c4 { bottom:14px; right:14px; transform:scale(-1,-1); }
+  .bokeh { position:absolute; inset:0; z-index:1; pointer-events:none; mix-blend-mode:screen; }
+  .bokeh span { position:absolute; border-radius:50%; background:radial-gradient(circle, rgba(255,214,140,.9) 0%, rgba(255,180,80,.35) 45%, rgba(255,180,80,0) 70%); }
+  h1 { background:linear-gradient(175deg,#FFF6DA 0%, #F2D58E 22%, #B8893A 45%, #FBE7B0 58%, #C99A48 78%, #8E6522 100%) !important;
+       -webkit-background-clip:text !important; }
+  .orn { display:flex; align-items:center; justify-content:center; gap:14px; margin:20px auto 0; width:360px; }
+  .orn::before, .orn::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,#D9B66F); }
+  .orn::after { background:linear-gradient(90deg,#D9B66F,transparent); }
+  .orn i { width:10px; height:10px; transform:rotate(45deg); border:1px solid #E8C27A; font-style:normal; }
+  .orn b { width:5px; height:5px; transform:rotate(45deg); background:#E8C27A; }
+  .offer { background:linear-gradient(180deg, rgba(40,30,16,.75), rgba(16,12,7,.85)) !important; border:0 !important;
+           box-shadow: inset 0 0 0 1.5px #D9B66F, inset 0 0 0 7px rgba(11,9,6,1), inset 0 0 0 8px rgba(217,182,111,.35), 0 18px 50px rgba(0,0,0,.6); }
+  .offer::after { content:''; position:absolute; inset:0; pointer-events:none;
+           background:linear-gradient(115deg, transparent 30%, rgba(255,235,190,.10) 45%, transparent 60%); }
+  .offer .tag { background:linear-gradient(90deg,#B8893A,#F3DDA5,#B8893A) !important; color:#14110C !important; padding:4px 26px !important; }
+</style></head>
+<body>
+<div class="ad">
+  <div class="hero"></div>
+  <div class="bokeh"><span style="left:350px;top:455px;width:60px;height:60px;opacity:0.28;filter:blur(5.0px)"></span><span style="left:887px;top:427px;width:44px;height:44px;opacity:0.28;filter:blur(3.7px)"></span><span style="left:548px;top:399px;width:32px;height:32px;opacity:0.48;filter:blur(2.7px)"></span><span style="left:260px;top:656px;width:12px;height:12px;opacity:0.70;filter:blur(1.0px)"></span><span style="left:134px;top:492px;width:60px;height:60px;opacity:0.57;filter:blur(5.0px)"></span><span style="left:67px;top:673px;width:12px;height:12px;opacity:0.79;filter:blur(1.0px)"></span><span style="left:50px;top:809px;width:24px;height:24px;opacity:0.48;filter:blur(2.0px)"></span><span style="left:584px;top:665px;width:44px;height:44px;opacity:0.70;filter:blur(3.7px)"></span><span style="left:195px;top:671px;width:60px;height:60px;opacity:0.35;filter:blur(5.0px)"></span><span style="left:105px;top:736px;width:44px;height:44px;opacity:0.28;filter:blur(3.7px)"></span><span style="left:222px;top:720px;width:32px;height:32px;opacity:0.68;filter:blur(2.7px)"></span><span style="left:503px;top:842px;width:24px;height:24px;opacity:0.41;filter:blur(2.0px)"></span><span style="left:858px;top:729px;width:18px;height:18px;opacity:0.30;filter:blur(1.5px)"></span><span style="left:324px;top:628px;width:24px;height:24px;opacity:0.65;filter:blur(2.0px)"></span><span style="left:311px;top:870px;width:12px;height:12px;opacity:0.53;filter:blur(1.0px)"></span><span style="left:178px;top:551px;width:32px;height:32px;opacity:0.48;filter:blur(2.7px)"></span><span style="left:1039px;top:419px;width:44px;height:44px;opacity:0.57;filter:blur(3.7px)"></span><span style="left:946px;top:537px;width:60px;height:60px;opacity:0.44;filter:blur(5.0px)"></span><span style="left:536px;top:778px;width:12px;height:12px;opacity:0.71;filter:blur(1.0px)"></span><span style="left:1020px;top:617px;width:60px;height:60px;opacity:0.29;filter:blur(5.0px)"></span><span style="left:790px;top:535px;width:44px;height:44px;opacity:0.80;filter:blur(3.7px)"></span><span style="left:888px;top:522px;width:32px;height:32px;opacity:0.74;filter:blur(2.7px)"></span><span style="left:375px;top:850px;width:24px;height:24px;opacity:0.34;filter:blur(2.0px)"></span><span style="left:126px;top:409px;width:24px;height:24px;opacity:0.32;filter:blur(2.0px)"></span><span style="left:267px;top:575px;width:32px;height:32px;opacity:0.29;filter:blur(2.7px)"></span><span style="left:485px;top:655px;width:18px;height:18px;opacity:0.70;filter:blur(1.5px)"></span></div><div class="frame"></div><svg class="corner c1" viewBox="0 0 46 46"><path d="M2 44 V10 Q2 2 10 2 H44"/><path d="M8 44 V14 Q8 8 14 8 H44" opacity=".5"/><circle cx="10" cy="10" r="2.5" fill="#E8C27A"/></svg><svg class="corner c2" viewBox="0 0 46 46"><path d="M2 44 V10 Q2 2 10 2 H44"/><path d="M8 44 V14 Q8 8 14 8 H44" opacity=".5"/><circle cx="10" cy="10" r="2.5" fill="#E8C27A"/></svg><svg class="corner c3" viewBox="0 0 46 46"><path d="M2 44 V10 Q2 2 10 2 H44"/><path d="M8 44 V14 Q8 8 14 8 H44" opacity=".5"/><circle cx="10" cy="10" r="2.5" fill="#E8C27A"/></svg><svg class="corner c4" viewBox="0 0 46 46"><path d="M2 44 V10 Q2 2 10 2 H44"/><path d="M8 44 V14 Q8 8 14 8 H44" opacity=".5"/><circle cx="10" cy="10" r="2.5" fill="#E8C27A"/></svg>
+  <div class="top">
+    <img class="logo" src="../../assets/brand/logo_gold.png">
+    <div class="pres" data-en="Presented by ABH Real Estate" data-he="בשיווק ABH נדל״ן"></div>
+  </div>
+  <div class="head">
+        <div class="kicker" data-en="New Boutique Project" data-he="פרויקט בוטיק חדש"></div>
+    <h1 data-en="Luxury on Eshkol Blvd." data-he="יוקרה בשדרות אשכול"></h1>
+    <div class="place" data-en="Ramat Eshkol · Jerusalem" data-he="רמת אשכול · ירושלים"></div>
+    <div class="orn"><b></b><i></i><b></b></div>
+  </div>
+  <div class="offer">
+    <div class="tag" data-en="CHANUKAH OFFER" data-he="מבצע חנוכה"></div>
+    <div class="big" data-en="Only <b>20%</b> at Signing" data-he="רק <b>20%</b> בחתימה"></div>
+    <div class="small" data-en="The balance — one year after move-in" data-he="כל היתרה — שנה אחרי האכלוס"></div>
+  </div>
+  <div class="feat">
+    <div data-en="<i>✦</i>3–5 Room<br>Apartments" data-he="<i>✦</i>דירות<br>3–5 חדרים"></div>
+    <div data-en="<i>✦</i>Succah<br>Balconies" data-he="<i>✦</i>מרפסות<br>סוכה"></div>
+    <div data-en="<i>✦</i>Shabbos<br>Elevator" data-he="<i>✦</i>מעלית<br>שבת"></div>
+    <div data-en="<i>✦</i>Steps from<br>the Light Rail" data-he="<i>✦</i>צמוד<br>לרכבת הקלה"></div>
+  </div>
+  <div class="disc" data-en="Renderings for illustration only · Offer subject to developer terms" data-he="ההדמיות להמחשה בלבד · המבצע בכפוף לתנאי היזם"></div>
+  <div class="foot">
+    <div class="who" data-en="<b>Aviel Ben Harosh</b>ABH Real Estate · abhrealestate.co.il" data-he="<b>אביאל בן הרוש</b>ABH נדל״ן · abhrealestate.co.il"></div>
+    <div class="wa"><div class="lbl" data-en="WhatsApp" data-he="וואטסאפ"></div><div class="num" data-en="+972 53-493-9277" data-he="053-493-9277"></div></div>
+  </div>
+</div>
+<script>
+  const lang = new URLSearchParams(location.search).get('lang') === 'he' ? 'he' : 'en';
+  document.documentElement.lang = lang; document.body.className = lang;
+  document.querySelectorAll('[data-en]').forEach(e => e.innerHTML = e.dataset[lang]);
+</script>
+</body></html>
