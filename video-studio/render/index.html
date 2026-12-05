@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ABH Promo Renderer</title>
+<style>
+  @font-face { font-family: 'Heebo'; font-weight: 400; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 300; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-300-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 800; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 900; src: url('../node_modules/@fontsource/heebo/files/heebo-hebrew-900-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 400; src: url('../node_modules/@fontsource/heebo/files/heebo-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 800; src: url('../node_modules/@fontsource/heebo/files/heebo-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Frank'; font-weight: 700; src: url('../node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Frank'; font-weight: 500; src: url('../node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-500-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Cormorant'; font-weight: 600; src: url('../node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+
+  :root { --g1: #f3e7c9; --g2: #d8bb7c; --g3: #9c7a3c; }
+  html, body { margin: 0; padding: 0; background: #000; overflow: hidden; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #050505; }
+  #beam { position: absolute; left: -30%; top: -10%; width: 160%; height: 120%; opacity: 0; pointer-events: none;
+          background:
+            linear-gradient(128deg, transparent 41%, rgba(255,243,225,.10) 46%, rgba(255,243,225,.26) 50%, rgba(255,243,225,.10) 54%, transparent 59%),
+            linear-gradient(128deg, transparent 30%, rgba(255,240,220,.05) 42%, rgba(255,240,220,.07) 50%, rgba(255,240,220,.05) 58%, transparent 70%); }
+  canvas#gl { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  #shade { position: absolute; left: 0; right: 0; top: 0; height: 820px; pointer-events: none;
+           background: linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,.3) 50%, rgba(0,0,0,0) 100%); }
+  #svg { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; }
+  #text { position: absolute; inset: 0; pointer-events: none; }
+  .line { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: baseline;
+          direction: rtl; gap: 0.24em; white-space: nowrap; line-height: 1.12; }
+  .w { display: inline-block; will-change: transform, opacity, filter; transform-origin: 50% 85%; }
+  .serif { font-family: 'Frank'; font-weight: 700; color: #f6f3ee; letter-spacing: 0.005em; }
+  .heavy { font-family: 'Heebo', 'HeeboLatin'; font-weight: 800; color: #f6f3ee; }
+  .light { font-family: 'Heebo', 'HeeboLatin'; font-weight: 300; color: #d9d4cb; letter-spacing: 0.02em; }
+  .latin { font-family: 'Cormorant'; font-weight: 600; letter-spacing: 0.08em; direction: ltr; color: #f6f3ee; }
+  .url { font-family: 'HeeboLatin'; font-weight: 400; direction: ltr; letter-spacing: 0.04em; color: #eee8dc; }
+  .gold { color: transparent !important; background: linear-gradient(180deg, var(--g1) 0%, #ead29a 40%, var(--g2) 65%, var(--g3) 100%);
+          -webkit-background-clip: text; background-clip: text; }
+  #flash { position: absolute; inset: 0; background: radial-gradient(circle at 50% 55%, rgba(255,244,225,.9) 0%, rgba(255,230,190,.25) 45%, rgba(0,0,0,0) 80%); opacity: 0; mix-blend-mode: screen; }
+  #veil { position: absolute; inset: 0; background: #000; opacity: 0; }
+  #logo { position: absolute; left: 50%; top: 540px; width: 560px; transform: translateX(-50%); opacity: 0; }
+  #shine { position: absolute; left: 50%; top: 540px; width: 560px; height: 660px; transform: translateX(-50%); opacity: 0; mix-blend-mode: overlay;
+           background: linear-gradient(105deg, transparent 42%, rgba(255,255,255,.9) 50%, transparent 58%); background-size: 300% 100%;
+           -webkit-mask: url(tex/logo.png) center/contain no-repeat; mask: url(tex/logo.png) center/contain no-repeat; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "../node_modules/three/build/three.module.js", "three/addons/": "../node_modules/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <div id="beam"></div>
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="shade"></div>
+  <svg id="svg" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f6ecd2"/><stop offset=".5" stop-color="#d8bb7c"/><stop offset="1" stop-color="#9c7a3c"/>
+      </linearGradient>
+    </defs>
+    <g id="svgRoot"></g>
+  </svg>
+  <div id="flash"></div>
+  <div id="veil"></div>
+  <div id="text"></div>
+  <img id="logo" src="tex/logo.png" alt="">
+  <div id="shine"></div>
+</div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
