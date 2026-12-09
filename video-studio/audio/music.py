@@ -37,8 +37,11 @@ def bp(x, lo, hi, order=2):
     return sosfilt(butter(order, [lo, min(hi, SR / 2 - 100)], 'band', fs=SR, output='sos'), x)
 
 
+TR = 0  # per-video key shift in semitones (timeline 'transpose'); music must differ every video
+
+
 def note(n):  # midi -> Hz
-    return 440.0 * 2 ** ((n - 69) / 12)
+    return 440.0 * 2 ** ((n + TR - 69) / 12)
 
 
 def soft(x, drive=1.0):
@@ -343,5 +346,7 @@ def write_wav(path, stereo):
 
 if __name__ == '__main__':
     tl = json.load(open(sys.argv[1]))
+    TR = int(tl.get('transpose', 0))
+    rng = np.random.default_rng(int(tl.get('seed', 7)))
     write_wav(sys.argv[2], build(tl))
     print('wrote', sys.argv[2])
