@@ -1,5 +1,5 @@
 // Render the Eshkol flyover status frames.
-// Usage: node render_flyover.js [scale=0.5] [agent=aviel|yossi] [times e.g. "0,3,6" for stills only]
+// Usage (from video-studio/): NODE_PATH=node_modules node property/eshkol46/render_flyover.js [scale=0.5] [agent=aviel|yossi] [times e.g. "0,3,6" for stills only]
 // Frames -> build/flyover_<agent>/f_00000.jpg (30 fps, 15 s). Stills -> build/flyover_still_<t>.jpg
 const { chromium } = require('playwright');
 const path = require('path');
