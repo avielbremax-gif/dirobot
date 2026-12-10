@@ -1,0 +1,8 @@
+__pycache__/
+print/eshkol_brochure/*.pdf
+print/eshkol_brochure/*.png
+print/eshkol_project/plans/
+print/eshkol_project/project_file.html
+print/eshkol_project/*.pdf
+print/eshkol_project/*.png
+print/eshkol_project/src/
