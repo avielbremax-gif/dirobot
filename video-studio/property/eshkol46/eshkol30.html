@@ -122,8 +122,8 @@ function cap(html, y, size, t0, tOut, enter = 'rise', step = 0.1, cls = '') {
 const G = w => `<span class="g serif">${w}</span>`;
 // hook
 cap(G('ירושלים.'), 330, 150, -1, 2.0, 'rise');
-cap(G('רמת') + '|' + G('אשכול.'), 520, 120, 0.5, 2.0, 'slam', 0.12);
-cap(G('יוקרה') + '|' + G('בשדרות') + '|' + G('אשכול'), 360, 112, 2.0, 2.95, 'slam', 0.1);
+cap('סטנדרט|חדש|של|' + G('יוקרה.'), 520, 90, 0.5, 2.0, 'rise', 0.1);
+cap(G('יוקרה') + '|' + G('בירושלים'), 360, 120, 2.0, 2.95, 'slam', 0.1);
 // location
 cap('מיקום|' + G('פרמיום'), 330, 100, 3.1, 6.95, 'rise');
 // building
@@ -162,7 +162,6 @@ function callout(k, ax, ay, dx, dy, html, t0, tOut, thumb) {
   if (thumb) { box.className = 'thumb'; box.innerHTML = `<img src="${thumb}"><div>${html}</div>`; } else { box.className = 'tag'; box.innerHTML = html; }
   stage.appendChild(box); calls.push({ k, ax, ay, dx, dy, t0, tOut, ln, dot, box, thumb });
 }
-callout('aD', 1135, 760, -170, -330, 'צעדים מ<b>הרכבת הקלה</b>', 3.5, 6.95);
 callout('fr', 330, 760, 30, -300, 'לובי מפואר', 7.5, 10.95, 'src/lobby.jpg');
 callout('fr', 720, 620, 40, 330, 'מטבח מעצבים', 8.5, 10.95, 'src/kitchen.jpg');
 callout('fr', 560, 300, -10, -40, 'מרחב למשפחה', 9.5, 10.95, 'src/dining.jpg');
@@ -173,9 +172,9 @@ function badge(icon, txt, y, t0, tOut) {
   const el = document.createElement('div'); el.className = 'badge'; el.style.top = y + 'px'; el.innerHTML = IC[icon] + `<span>${txt}</span>`;
   stage.appendChild(el); badges.push({ el, t0, tOut });
 }
-badge('tree', 'גן החמישה עשר', 1330, 4.5, 6.95);
-badge('shul', 'בתי כנסת במרחק הליכה', 1460, 5.0, 6.95);
-badge('shop', 'מרכז מסחרי סמוך', 1590, 5.5, 6.95);
+badge('rail', 'סמוך לרכבת הקלה', 1330, 4.0, 6.95);
+badge('tree', 'פארקים בסביבה', 1460, 4.8, 6.95);
+badge('shul', 'בתי כנסת במרחק הליכה', 1590, 5.6, 6.95);
 
 // ---------------- spec rapid-fire (lobby background, on the beat)
 const specs = [];

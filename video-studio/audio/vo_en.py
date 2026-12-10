@@ -29,11 +29,11 @@ def dur(path):
 
 
 async def say(text, rate, path):
-    for k in range(5):
+    for k in range(10):
         try:
             return await edge_tts.Communicate(text, VOICE, rate=rate, pitch=PITCH, proxy=PROXY).save(path)
         except Exception as e:
-            print('  retry', k + 1, type(e).__name__); await asyncio.sleep(2 + 2 * k)
+            print('  retry', k + 1, type(e).__name__); await asyncio.sleep(3 + 3 * k)
     raise RuntimeError('TTS failed: ' + text)
 
 
