@@ -36,8 +36,8 @@ css = css.replace('</style>', '''
   .rp h2 { font-size:30pt; line-height:1; margin-top:2mm; }
   .rp .big { font-family:'Playfair Display',serif; font-size:30pt; font-weight:700; color:var(--gold); line-height:1; text-align:right; }
   .rp .big span { display:block; font-family:Heebo; font-size:8pt; letter-spacing:2px; text-transform:uppercase; color:var(--muted); font-weight:500; margin-top:1.5mm; }
-  .rp .pl { height:178mm; display:flex; align-items:center; justify-content:center; margin-top:6mm; background:#FBF8F1; border:0.5px solid rgba(201,164,92,.45); }
-  .rp .pl svg { max-width:176mm; max-height:170mm; width:auto; height:auto; }
+  .rp .pl { height:192mm; display:flex; align-items:center; justify-content:center; margin-top:6mm; background:#FBF8F1; border:0.5px solid rgba(201,164,92,.45); }
+  .rp .pl svg { max-width:176mm; max-height:184mm; width:auto; height:auto; }
   .rp .stat b { font-size:19pt; }
   .rp .note { font-size:8pt; color:var(--muted); margin-top:4mm; line-height:1.5; }
 </style>''')
@@ -46,13 +46,13 @@ def plan_svg(u):
     s = open(os.path.join(D, 'plans', f'{u}.svg')).read()
     vb = re.search(r'viewBox="([^"]+)"', s).group(1).split()
     w, h = float(vb[2]), float(vb[3])
-    k = min(176 / w, 170 / h)  # mm per unit
+    k = min(176 / w, 184 / h)  # mm per unit
     return re.sub(r'<svg ', f'<svg style="width:{w*k:.1f}mm;height:{h*k:.1f}mm" ', s, count=1)
 
 pages = []
 pages.append('''
 <section class="page dark cover">
-  <div class="img"></div><div class="shade"></div><div class="frame"></div>
+  <div class="img" style="background-image:url(../../video-studio/property/eshkol46/src/front_dark.jpg)"></div><div class="shade"></div><div class="frame"></div>
   <img class="logo" src="../../video-studio/assets/brand/logo_gold.png">
   <div class="t">
     <div class="kick">Project File · Residences &amp; Plans</div>
@@ -110,7 +110,7 @@ for i, (u, f, r, a, b) in enumerate(U):
     </div>
     <div class="pl">{plan_svg(u)}</div>
     <div class="stat" style="margin-top:6mm">{st}</div>
-    <div class="note">{'*Future balcony — subject to an amended building permit. ' if fut else ''}Plan redrawn from the developer's sales plan, for illustration only; furniture is indicative and not included. Binding plans and measurements are those attached to the purchase agreement.</div>
+    <div class="note">{'*Future balcony — subject to an amended building permit. ' if fut else ''}Plan redrawn from the developer's sales plan, for illustration only. Binding plans and measurements are those attached to the purchase agreement.</div>
   </div>
   <div class="foot"><span>ABH Real Estate</span><span>{i + 4:02d}</span></div>
 </section>''')
