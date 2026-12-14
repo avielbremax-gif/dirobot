@@ -23,7 +23,7 @@ const sample=`<div style="position:absolute;top:${50*M}px;right:${22*M}px;left:$
 // DL envelope 220x110
 const EW=220*M,EH=110*M;
 const envF=`<div class="blk rtl" style="width:${EW}px;height:${EH}px">
-<img class="wm" src="mark.png" style="width:${100*M}px;left:${-25*M}px;top:${8*M}px">
+<div style="position:absolute;left:0;right:0;top:0;bottom:${14*M}px;overflow:hidden"><img src="emboss-dark.png" style="position:absolute;width:${105*M}px;left:${-22*M}px;top:${28*M}px"></div>
 <div style="position:absolute;right:${12*M}px;top:${11*M}px;display:flex;align-items:center;gap:${5*M}px">
  <img src="logo.png" style="height:${24*M}px"><div><div class="ftxt" style="font-family:F;font-weight:700;font-size:${7.4*M}px;white-space:nowrap;line-height:1.1">אביאל בן הרוש</div>
  <div style="font-family:H;font-weight:300;font-size:${3.3*M}px;color:#cdbb92;letter-spacing:2px;margin-top:8px">ABH REAL ESTATE · יועץ נדל״ן</div></div></div>
@@ -34,7 +34,7 @@ const envF=`<div class="blk rtl" style="width:${EW}px;height:${EH}px">
 const fy=62*M;
 const envB=`<div class="blk rtl" style="width:${EW}px;height:${EH}px">
 <svg width="${EW}" height="${EH}" style="position:absolute;inset:0"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#9a7030"/><stop offset=".35" stop-color="#f3dc9e"/><stop offset=".6" stop-color="#b9893c"/><stop offset="1" stop-color="#e6c77f"/></linearGradient></defs>
-<polyline points="0,2 ${EW/2},${fy} ${EW},2" fill="rgba(0,0,0,.18)" stroke="url(#g)" stroke-width="5"/></svg>
+<polyline points="0,2 ${EW/2},${fy} ${EW},2" fill="rgba(0,0,0,.18)" stroke="url(#g)" stroke-width="5"/></svg><div style="position:absolute;inset:0;clip-path:polygon(0 0,50% ${fy/EH*100}%,100% 0,100% 100%,0 100%)"><img src="emboss-dark.png" style="position:absolute;width:${90*M}px;right:${-14*M}px;bottom:${-30*M}px"></div>
 <img src="logo.png" style="position:absolute;height:${22*M}px;left:50%;top:${fy+5*M}px;transform:translateX(-50%)">
 </div>`;
 module.exports=[

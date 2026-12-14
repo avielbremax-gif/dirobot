@@ -40,3 +40,6 @@
 .qrcap{font-family:H;font-weight:500;font-size:22px;color:#d6ad5e;margin-top:16px;letter-spacing:1px}
 .qrcap small{display:block;font-weight:300;font-size:18px;color:#a99b7e;margin-top:4px;letter-spacing:0}
 .vl{position:absolute;left:376px;top:90px;bottom:90px;width:2px;background:linear-gradient(180deg,transparent,#c9a25a 20%,#c9a25a 80%,transparent)}
+.emb{position:absolute}
+.front .emb{width:560px;left:-150px;top:250px}
+.back .emb{width:400px;left:410px;bottom:-110px}
