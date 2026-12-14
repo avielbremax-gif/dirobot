@@ -5,7 +5,7 @@ from docx.oxml import parse_xml
 import copy
 d=Document();s=d.sections[0]
 s.page_width,s.page_height=Mm(210),Mm(297)
-s.top_margin,s.bottom_margin,s.right_margin,s.left_margin=Mm(46),Mm(30),Mm(22),Mm(22)
+s.top_margin,s.bottom_margin,s.right_margin,s.left_margin=Mm(50),Mm(32),Mm(22),Mm(22)
 s.header_distance=Mm(0);s.footer_distance=Mm(0)
 st=d.styles['Normal'];st.font.name='Arial';st.font.size=Pt(11.5);st.font.color.rgb=RGBColor(0x2a,0x2a,0x2a)
 rpr=st.element.get_or_add_rPr();rf=rpr.find(qn('w:rFonts'))

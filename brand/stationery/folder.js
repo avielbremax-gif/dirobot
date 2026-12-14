@@ -1,12 +1,13 @@
 const {contacts,ic}=require('./parts.js');const M=4;const PW=220*M,PH=310*M;
 const panel=(inner,extra='')=>`<div class="blk rtl" style="width:${PW}px;height:${PH}px;flex-shrink:0;${extra}">${inner}</div>`;
 const corner=(pos,bw)=>`<div class="corner" style="${pos};width:${26*M}px;height:${26*M}px;border-width:${bw}"></div>`;
-const front=panel(`<img class="wm" src="mark.png" style="width:${200*M}px;left:${-60*M}px;top:${40*M}px">
-${corner(`top:${14*M}px;right:${14*M}px`,'3px 3px 0 0')}${corner(`bottom:${14*M}px;left:${14*M}px`,'0 0 3px 3px')}
-<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-<img src="logo.png" style="width:${92*M}px"><div class="foil" style="width:${40*M}px;height:3px;margin:${14*M}px 0 ${8*M}px"></div>
-<div style="font-family:H;font-weight:300;font-size:${6*M}px;letter-spacing:3px;color:#cdbb92">מכירה · השכרה · פרויקטים</div></div>`);
-const back=panel(`<img class="wm" src="mark.png" style="width:${150*M}px;left:${35*M}px;top:${30*M}px;opacity:.035">
+const front=panel(`<div style="position:absolute;inset:0;clip-path:polygon(7% 95%,100% 71%,100% 100%,0 100%,0 96.8%)"><img src="emboss-dark.png" style="position:absolute;width:${165*M}px;right:${-40*M}px;bottom:${-55*M}px"></div>
+<svg width="${PW}" height="${PH}" style="position:absolute;inset:0"><defs><linearGradient id="gf" x1="0" x2="1"><stop offset="0" stop-color="#9a7030"/><stop offset=".4" stop-color="#f6e2a8"/><stop offset=".65" stop-color="#b9893c"/><stop offset="1" stop-color="#e6c77f"/></linearGradient></defs>
+<line x1="${PW*.07}" y1="${PH*.95}" x2="${PW}" y2="${PH*.71}" stroke="url(#gf)" stroke-width="5"/></svg>
+<div style="position:absolute;left:0;right:0;top:${62*M}px;display:flex;flex-direction:column;align-items:center">
+<img src="logo.png" style="width:${88*M}px"><div class="foil" style="width:${36*M}px;height:3px;margin:${12*M}px 0 ${7*M}px"></div>
+<div style="font-family:H;font-weight:300;font-size:${5.6*M}px;letter-spacing:3px;color:#cdbb92">מכירה · השכרה · פרויקטים</div></div>`);
+const back=panel(`<img src="emboss-dark.png" style="position:absolute;width:${150*M}px;left:${35*M}px;top:${22*M}px;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent 95%)">
 <div style="position:absolute;bottom:${30*M}px;left:0;right:0;display:flex;flex-direction:column;align-items:center">
 <div class="ftxt" style="font-family:F;font-weight:700;font-size:${13*M}px;white-space:nowrap">אביאל בן הרוש</div>
 <div style="font-family:H;font-size:${4.6*M}px;color:#d8c9a6;letter-spacing:2px;margin:${3*M}px 0 ${10*M}px">יועץ נדל״ן · ABH REAL ESTATE</div>
