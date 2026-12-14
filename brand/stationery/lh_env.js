@@ -38,7 +38,5 @@ const envB=`<div class="blk rtl" style="width:${EW}px;height:${EH}px">
 <img src="logo.png" style="position:absolute;height:${22*M}px;left:50%;top:${fy+5*M}px;transform:translateX(-50%)">
 </div>`;
 module.exports=[
-{name:'letterhead-blank',w:W,h:H,html:lh(),scale:2},
-{name:'letterhead-sample',w:W,h:H,html:lh(sample),scale:1},
 {name:'envelope-front',w:EW,h:EH,html:envF,scale:2},
 {name:'envelope-back',w:EW,h:EH,html:envB,scale:2}];
