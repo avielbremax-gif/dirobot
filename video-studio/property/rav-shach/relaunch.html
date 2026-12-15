@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#E2BE72; --gold2:#FFE7A8; --ink:#0B0906; --cream:#F6EFDF; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { background:#000; }
+  .g { background:linear-gradient(180deg,#FFF4CF 0%, #F2CF7E 35%, #C8923A 62%, #FBE3A2 80%, #B98535 100%); -webkit-background-clip:text; color:transparent; }
+  .card { position:relative; overflow:hidden; font-family:Heebo, sans-serif; color:var(--cream); background:var(--ink); }
+  .photo { position:absolute; left:0; right:0; top:0; background:url(photos/view.jpg) center 62%/cover; filter:brightness(1.08) contrast(1.05) saturate(1.08); }
+  .photo::after { content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(11,9,6,.8) 0%, rgba(11,9,6,0) 28%, rgba(11,9,6,0) 60%, #0B0906 100%); }
+  .logo { position:absolute; z-index:3; filter:drop-shadow(0 4px 14px rgba(0,0,0,.6)); }
+  .excl { position:absolute; z-index:3; color:var(--gold2); font-weight:500; border-top:1px solid rgba(226,190,114,.7); border-bottom:1px solid rgba(226,190,114,.7); text-align:center; }
+  .badge { position:absolute; z-index:4; color:#1a1206; font-weight:900; border-radius:60px; white-space:nowrap;
+           background:linear-gradient(180deg,#FFF0C2 0%, #E8C27A 45%, #B9873A 100%); box-shadow:0 0 30px rgba(255,190,90,.4), 0 10px 24px rgba(0,0,0,.6); }
+  .body { position:absolute; left:0; right:0; z-index:3; text-align:center; }
+  h1 { font-family:'Frank Ruhl Libre', serif; font-weight:900; line-height:1.05; }
+  .where { color:#CFC6B4; }
+  .facts { display:flex; justify-content:center; }
+  .facts div { flex:1; border-inline-start:2px solid rgba(226,190,114,.45); line-height:1.15; }
+  .facts div:first-child { border-inline-start:0; }
+  .facts b { display:block; color:var(--gold2); font-weight:900; }
+  .old { color:#8d8577; text-decoration:line-through; font-weight:700; }
+  .price { font-weight:900; line-height:1; direction:ltr; }
+  .pot { color:var(--gold2); font-weight:700; }
+  .open { margin:0 auto; border:3px solid var(--gold); border-radius:24px; background:rgba(226,190,114,.08); }
+  .open .t { font-weight:900; }
+  .open .w { color:#fff; font-weight:700; }
+  .cta { color:#CFC6B4; }
+  .cta .num { color:#fff; font-weight:900; direction:ltr; display:inline-block; }
+  .cta .nm { color:var(--gold2); font-weight:800; }
+  .disc { color:#8d8577; }
+
+  /* ---- A4 flyer (794 x 1123) ---- */
+  .flyer { width:794px; height:1123px; }
+  .flyer .photo { height:470px; }
+  .flyer .logo { top:26px; right:30px; height:120px; }
+  .flyer .excl { top:52px; left:34px; font-size:19px; padding:8px 14px; line-height:1.35; }
+  .flyer .badge { top:392px; left:50%; transform:translateX(-50%); font-size:40px; padding:10px 46px 12px; }
+  .flyer .body { top:470px; padding:0 40px; }
+  .flyer h1 { font-size:52px; margin-top:16px; }
+  .flyer .where { font-size:23px; margin-top:6px; }
+  .flyer .facts { margin-top:16px; }
+  .flyer .facts div { font-size:19px; }
+  .flyer .facts b { font-size:32px; }
+  .flyer .priceRow { margin-top:12px; display:flex; align-items:baseline; justify-content:center; gap:20px; }
+  .flyer .old { font-size:28px; }
+  .flyer .price { font-size:80px; }
+  .flyer .pot { font-size:22px; margin-top:6px; }
+  .flyer .open { width:560px; margin-top:14px; padding:12px 20px 14px; }
+  .flyer .open .t { font-size:34px; }
+  .flyer .open .w { font-size:28px; }
+  .flyer .cta { font-size:21px; margin-top:12px; }
+  .flyer .cta .num { font-size:40px; }
+  .flyer .cta .nm { font-size:24px; }
+  .flyer .disc { font-size:14px; margin-top:8px; }
+
+  /* ---- Status (1080 x 1920) ---- */
+  .status { width:1080px; height:1920px; }
+  .status .photo { height:800px; }
+  .status .logo { top:50px; right:50px; height:190px; }
+  .status .excl { top:86px; left:56px; font-size:28px; padding:12px 20px; line-height:1.35; }
+  .status .badge { top:694px; left:50%; transform:translateX(-50%); font-size:64px; padding:14px 70px 18px; }
+  .status .body { top:800px; padding:0 60px; }
+  .status h1 { font-size:84px; margin-top:34px; }
+  .status .where { font-size:38px; margin-top:12px; }
+  .status .facts { margin-top:30px; }
+  .status .facts div { font-size:30px; }
+  .status .facts b { font-size:50px; }
+  .status .priceRow { margin-top:26px; }
+  .status .old { font-size:44px; display:block; }
+  .status .price { font-size:130px; margin-top:6px; }
+  .status .pot { font-size:34px; margin-top:14px; }
+  .status .open { width:860px; margin-top:28px; padding:18px 30px 22px; }
+  .status .open .t { font-size:52px; }
+  .status .open .w { font-size:42px; }
+  .status .cta { font-size:34px; margin-top:28px; }
+  .status .cta .num { font-size:60px; }
+  .status .cta .nm { font-size:38px; }
+  .status .disc { font-size:22px; margin-top:16px; }
+</style></head>
+<body>
+<div class="card" id="c"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const mode = q.get('mode') === 'status' ? 'status' : 'flyer';
+const day = q.get('day') || 'יום שלישי';
+const time = q.get('time') || '20:00–21:00';
+const c = document.getElementById('c');
+c.className = 'card ' + mode;
+c.innerHTML = `
+  <div class="photo"></div>
+  <img class="logo" src="../../assets/brand/logo_gold.png">
+  <div class="excl">בבלעדיות<br>ABH נדל״ן</div>
+  <div class="badge">מחיר חדש!</div>
+  <div class="body">
+    <h1 class="g">דירת גן מרווחת<br>עם נוף פתוח</h1>
+    <div class="where">רח׳ הרב ש״ך · ביתר עילית</div>
+    <div class="facts">
+      <div><b>4</b>חדרים</div><div><b>116</b>מ״ר</div><div><b>90 מ״ר</b>מרפסת</div><div><b>נוף</b>פתוח</div>
+    </div>
+    <div class="priceRow"><span class="old">3,100,000 ₪</span><div class="price g">2,950,000 ₪</div></div>
+    <div class="pot">פוטנציאל להרחבה ויחידת דיור*</div>
+    <div class="open"><div class="t g">בית פתוח</div><div class="w">${day} · <span style="direction:ltr;unicode-bidi:isolate">${time}</span></div></div>
+    <div class="cta">לכתובת המדויקת ולפרטים: <span class="nm">אביאל בן הרוש</span><br><span class="num">053-493-9277</span></div>
+    <div class="disc">* בכפוף להיתרים ואישורים</div>
+  </div>`;
+</script>
+</body></html>

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<!-- Eshkol "flyover" status (15s, 1080x1920): aerial with callouts -> facade with popping thumbnails -> interiors -> offer + CTA.
+     Stills only (renderings), slow camera moves. No people, no building number. Agent: default Aviel, ?agent=yossi for Yossi. -->
+<style>
+  :root { --gold:#E2BE72; --gold2:#FFE7A8; --ink:#0B0906; --cream:#F6EFDF; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:1080px; height:1920px; background:#000; overflow:hidden; }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:Heebo, sans-serif; color:var(--cream); background:#000; }
+  .shot { position:absolute; inset:0; overflow:hidden; opacity:0; }
+  .shot img.bg { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
+  .g { background:linear-gradient(180deg,#FFF4CF 0%, #F2CF7E 35%, #C8923A 62%, #FBE3A2 80%, #B98535 100%); -webkit-background-clip:text; color:transparent; }
+  .serif { font-family:'Frank Ruhl Libre', serif; font-weight:900; }
+  .shade { position:absolute; left:0; right:0; pointer-events:none; }
+  #logo { position:absolute; top:150px; right:56px; height:150px; z-index:20; filter:drop-shadow(0 4px 16px rgba(0,0,0,.7)); }
+  .cap { position:absolute; left:0; right:0; text-align:center; z-index:15; text-shadow:0 4px 24px rgba(0,0,0,.65); }
+  .cap span { display:inline-block; }
+  /* callouts */
+  svg.lines { position:absolute; inset:0; z-index:12; overflow:visible; }
+  .dot { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; background:var(--gold2); z-index:13;
+         box-shadow:0 0 0 6px rgba(226,190,114,.35), 0 0 24px rgba(255,210,130,.9); }
+  .tag { position:absolute; z-index:14; transform-origin:50% 100%; white-space:nowrap;
+         background:rgba(12,10,7,.72); border:2px solid var(--gold); border-radius:14px; padding:12px 26px 14px;
+         font-weight:800; font-size:44px; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,.5); backdrop-filter:blur(6px); }
+  .tag b { color:var(--gold2); }
+  .thumb { position:absolute; z-index:14; transform-origin:50% 50%; width:380px; background:rgba(12,10,7,.8); border:2px solid var(--gold);
+           border-radius:16px; overflow:hidden; box-shadow:0 14px 36px rgba(0,0,0,.6); }
+  .thumb img { display:block; width:100%; height:220px; object-fit:cover; }
+  .thumb div { text-align:center; font-weight:800; font-size:40px; padding:8px 10px 12px; color:#fff; }
+  /* offer */
+  #offer { position:absolute; left:90px; right:90px; top:560px; z-index:15; text-align:center; padding:46px 30px 50px;
+           border:3px solid var(--gold); border-radius:28px; background:rgba(11,9,6,.62); backdrop-filter:blur(8px);
+           box-shadow:0 0 60px rgba(226,190,114,.25), inset 0 0 40px rgba(226,190,114,.08); }
+  #offer .k { font-size:46px; font-weight:700; color:var(--gold2); letter-spacing:2px; }
+  #offer .big { font-size:230px; line-height:1; margin-top:6px; }
+  #offer .s { font-size:72px; font-weight:900; margin-top:-6px; }
+  #offer .ln { height:2px; margin:26px 60px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  #offer .r { font-size:52px; font-weight:700; line-height:1.3; }
+  #cta { position:absolute; left:0; right:0; top:1260px; z-index:15; text-align:center; }
+  #cta .by { font-size:40px; color:#CFC6B4; }
+  #cta .nm { font-size:64px; font-weight:900; color:#fff; margin-top:8px; }
+  #cta .wa { display:inline-flex; align-items:center; gap:18px; margin-top:26px; padding:20px 54px 22px; border-radius:60px; font-size:62px; font-weight:900;
+             color:#1a1206; background:linear-gradient(180deg,#FFF0C2 0%, #E8C27A 45%, #B9873A 100%); box-shadow:0 0 34px rgba(255,190,90,.45); }
+  #cta .wa .num { direction:ltr; unicode-bidi:isolate; }
+  #disc { position:absolute; left:0; right:0; top:1640px; z-index:15; text-align:center; font-size:28px; color:#A79E8C; }
+  #flash { position:absolute; inset:0; z-index:30; background:radial-gradient(circle at 50% 45%, #FFF6DA 0%, #E8C27A 45%, rgba(232,194,122,0) 75%); opacity:0; mix-blend-mode:screen; }
+</style></head>
+<body>
+<div id="stage">
+  <div class="shot" id="s1"><img class="bg" src="src/aerial_night.jpg"></div>
+  <div class="shot" id="s2"><img class="bg" src="src/front.jpg"></div>
+  <div class="shot" id="s3"><img class="bg" src="src/lobby.jpg"></div>
+  <div class="shot" id="s4"><img class="bg" src="src/kitchen.jpg"></div>
+  <div class="shot" id="s5"><img class="bg" src="src/dining.jpg"></div>
+  <div class="shot" id="s6"><img class="bg" src="src/aerial_day.jpg"></div>
+  <div class="shade" id="topShade" style="top:0;height:720px;background:linear-gradient(180deg,rgba(8,6,4,.85),rgba(8,6,4,0));z-index:9"></div>
+  <div class="shade" id="botShade" style="bottom:0;height:640px;background:linear-gradient(0deg,#0B0906 0%,#0B0906 30%,rgba(11,9,6,0) 100%);z-index:9"></div>
+  <div class="shade" id="dim" style="inset:0;background:rgba(8,6,4,.55);z-index:10;opacity:0"></div>
+  <svg class="lines" id="lines" width="1080" height="1920"></svg>
+  <img id="logo" src="../../assets/brand/logo_gold.png">
+  <div id="flash"></div>
+</div>
+<script>
+const q = new URLSearchParams(location.search);
+const AGENT = q.get('agent') === 'yossi' ? { name:'יוסי קליין', phone:'052-857-8901' } : { name:'אביאל בן הרוש', phone:'053-493-9277' };
+const W = 1080, H = 1920;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const E = {
+  lin: x => x, io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  outExpo: x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  outBack: x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); },
+};
+const seg = (t, a, b, e = E.lin) => e(clamp((t - a) / (b - a)));
+const mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+
+// ---------- shots: image size + camera (cx, cy = image point at frame centre; s = scale) over [t0, t1]
+const SH = {
+  s1: { iw: 1536, ih: 1024, t0: 0.0, t1: 5.0, cam: p => ({ cx: mix(660, 900, E.io(p)), cy: 512, s: mix(1.9, 2.06, p) }) },
+  s2: { iw: 1024, ih: 1536, t0: 4.8, t1: 9.1, cam: p => { const s = mix(1.78, 1.6, E.io(p)); return { cx: 520, cy: 960 / s + 4, s }; } },
+  s3: { iw: 1578, ih: 888,  t0: 9.0, t1: 10.25, cam: p => ({ cx: mix(560, 760, p), cy: 444, s: mix(2.17, 2.26, p) }) },
+  s4: { iw: 1600, ih: 888,  t0: 10.2, t1: 11.45, cam: p => ({ cx: mix(980, 820, p), cy: 444, s: mix(2.26, 2.17, p) }) },
+  s5: { iw: 1578, ih: 877,  t0: 11.4, t1: 12.35, cam: p => ({ cx: mix(1120, 1020, p), cy: 438, s: mix(2.2, 2.3, p) }) },
+  s6: { iw: 1536, ih: 1024, t0: 12.0, t1: 15.0, cam: p => ({ cx: mix(820, 760, p), cy: 512, s: mix(1.88, 1.98, p) }) },
+};
+const camOf = (k, t) => { const S = SH[k]; return S.cam(clamp((t - S.t0) / (S.t1 - S.t0))); };
+const toFrame = (c, ax, ay) => [W / 2 + (ax - c.cx) * c.s, H / 2 + (ay - c.cy) * c.s];
+
+// ---------- captions (words rise in, one after another)
+const caps = [];
+function cap(html, y, size, t0, tOut, cls = '', step = 0.12) {
+  const el = document.createElement('div'); el.className = 'cap ' + cls; el.style.top = y + 'px'; el.style.fontSize = size + 'px';
+  el.innerHTML = html.split('|').map(w => `<span>${w}</span>`).join(' ');
+  stage.appendChild(el); caps.push({ el, t0, tOut, step, ws: [...el.children] });
+}
+cap('<span class="g serif">יוקרה</span>|<span class="g serif">בשדרות</span>|<span class="g serif">אשכול</span>', 330, 108, -1, 4.7);
+cap('פרויקט בוטיק חדש · רמת אשכול, ירושלים', 470, 40, 0.3, 4.7, '', 0);
+cap('<span class="g serif">פרויקט</span>|<span class="g serif">בוטיק</span>|<span class="g serif">חדש</span>', 1560, 100, 5.2, 8.9);
+cap('<span class="g serif">לובי</span>|<span class="g serif">כמו</span>|<span class="g serif">במלון</span>', 1500, 110, 9.1, 10.2);
+cap('<span class="g serif">מטבח</span>|<span class="g serif">של</span>|<span class="g serif">מעצבים</span>', 1500, 110, 10.3, 11.4);
+cap('<span class="g serif">מקום</span>|<span class="g serif">לכל</span>|<span class="g serif">המשפחה</span>', 1500, 104, 11.45, 12.15);
+
+// ---------- callouts on images: anchor = image point in shot k
+const lines = $('lines');
+const calls = [];
+function callout(k, ax, ay, dx, dy, html, t0, tOut, thumb) {
+  const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  ln.setAttribute('stroke', '#E2BE72'); ln.setAttribute('stroke-width', '3'); lines.appendChild(ln);
+  const dot = document.createElement('div'); dot.className = 'dot'; stage.appendChild(dot);
+  const box = document.createElement('div');
+  if (thumb) { box.className = 'thumb'; box.innerHTML = `<img src="${thumb}"><div>${html}</div>`; }
+  else { box.className = 'tag'; box.innerHTML = html; }
+  stage.appendChild(box);
+  calls.push({ k, ax, ay, dx, dy, t0, tOut, ln, dot, box, thumb });
+}
+callout('s1', 600, 360, 60, -200, 'פרויקט <b>בוטיק</b>', 0.9, 3.4);
+callout('s1', 1120, 730, -150, -520, 'צמוד ל<b>רכבת הקלה</b>', 2.3, 4.7);
+callout('s2', 330, 760, 30, -300, 'לובי מפואר', 5.4, 8.9, 'src/lobby.jpg');
+callout('s2', 720, 620, 40, 330, 'מטבח מעצבים', 6.6, 8.9, 'src/kitchen.jpg');
+callout('s2', 560, 300, -10, -40, 'מקום למשפחה', 7.8, 8.9, 'src/dining.jpg');
+
+// ---------- offer + CTA
+const offer = document.createElement('div'); offer.id = 'offer';
+offer.innerHTML = `<div class="k">מבצע חנוכה</div><div class="big g serif">רק 20%</div><div class="s">בחתימה</div><div class="ln"></div><div class="r">כל היתרה —<br><span style="color:#FFE7A8">שנה אחרי האכלוס</span></div>`;
+stage.appendChild(offer);
+const cta = document.createElement('div'); cta.id = 'cta';
+cta.innerHTML = `<div class="by">בשיווק ABH נדל״ן</div><div class="nm">${AGENT.name}</div><div class="wa">WhatsApp <span class="num">${AGENT.phone}</span></div>`;
+stage.appendChild(cta);
+const disc = document.createElement('div'); disc.id = 'disc'; disc.textContent = 'הדמיות להמחשה בלבד'; stage.appendChild(disc);
+
+window.renderAt = function (t) {
+  // shots
+  for (const k in SH) {
+    const S = SH[k], el = $(k), c = camOf(k, t);
+    const fadeIn = k === 's1' ? 1 : seg(t, S.t0, S.t0 + 0.3, E.io);
+    const fadeOut = k === 's6' ? 1 : 1 - seg(t, S.t1 - 0.25, S.t1, E.io);
+    el.style.opacity = (t >= S.t0 - 0.01 && t <= S.t1 + 0.01) ? Math.min(fadeIn, fadeOut) : 0;
+    el.querySelector('img').style.transform = `translate(${(W / 2 - c.cx * c.s).toFixed(2)}px, ${(H / 2 - c.cy * c.s).toFixed(2)}px) scale(${c.s.toFixed(4)})`;
+  }
+  // flash on the match cut (aerial -> facade) and on the offer
+  $('flash').style.opacity = (Math.max(0, 1 - Math.abs(t - 4.85) / 0.22) * 0.5 + Math.max(0, 1 - Math.abs(t - 12.05) / 0.25) * 0.4).toFixed(3);
+  $('dim').style.opacity = (seg(t, 12.0, 12.6, E.io) * 1).toFixed(3);
+  $('botShade').style.opacity = t > 4.75 ? 1 : 0.55;
+  // captions
+  for (const C of caps) {
+    const out = C.tOut == null ? 0 : seg(t, C.tOut - 0.25, C.tOut, E.io);
+    C.el.style.opacity = (t < C.t0 - 0.001 && C.t0 > 0) ? 0 : (1 - out);
+    C.ws.forEach((w, i) => {
+      const p = C.t0 < 0 ? 1 : seg(t, C.t0 + i * C.step, C.t0 + i * C.step + 0.55, E.outExpo);
+      w.style.opacity = p.toFixed(3);
+      w.style.transform = `translateY(${((1 - p) * 70 - out * 40).toFixed(1)}px) scale(${(0.9 + 0.1 * p).toFixed(3)})`;
+    });
+  }
+  // callouts
+  for (const C of calls) {
+    const c = camOf(C.k, t), [x, y] = toFrame(c, C.ax, C.ay);
+    const pl = seg(t, C.t0, C.t0 + 0.35, E.outExpo), pb = seg(t, C.t0 + 0.2, C.t0 + 0.65, E.outBack);
+    const out = 1 - seg(t, C.tOut - 0.25, C.tOut, E.io), on = t >= C.t0 ? out : 0;
+    const tx = x + C.dx, ty = y + C.dy;
+    C.ln.setAttribute('x1', x.toFixed(1)); C.ln.setAttribute('y1', y.toFixed(1));
+    C.ln.setAttribute('x2', (x + (tx - x) * pl).toFixed(1)); C.ln.setAttribute('y2', (y + (ty - y) * pl).toFixed(1));
+    C.ln.style.opacity = on;
+    C.dot.style.left = x.toFixed(1) + 'px'; C.dot.style.top = y.toFixed(1) + 'px';
+    C.dot.style.opacity = on; C.dot.style.transform = `scale(${(0.6 + 0.4 * pl + 0.15 * Math.sin(t * 7)).toFixed(3)})`;
+    const bw = C.box.offsetWidth, bh = C.box.offsetHeight;
+    const bx = Math.max(30, Math.min(W - 30 - bw, tx - bw / 2)), by = C.thumb ? ty - bh / 2 : ty - bh;
+    C.box.style.left = bx.toFixed(1) + 'px'; C.box.style.top = by.toFixed(1) + 'px';
+    C.box.style.opacity = (on * clamp(pb * 1.6)).toFixed(3);
+    C.box.style.transform = `scale(${(0.55 + 0.45 * pb).toFixed(3)})`;
+  }
+  // offer + CTA
+  const po = seg(t, 12.25, 12.85, E.outBack), pc = seg(t, 13.0, 13.5, E.outExpo);
+  offer.style.opacity = clamp(po * 1.5).toFixed(3); offer.style.transform = `scale(${(0.7 + 0.3 * po).toFixed(3)})`;
+  cta.style.opacity = pc.toFixed(3); cta.style.transform = `translateY(${((1 - pc) * 60).toFixed(1)}px)`;
+  disc.style.opacity = seg(t, 13.3, 13.8).toFixed(3);
+  $('topShade').style.opacity = t < 12 ? 1 : 0.6;
+};
+window.renderAt(0);
+</script>
+</body></html>
