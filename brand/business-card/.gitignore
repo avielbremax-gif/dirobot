@@ -1,0 +1,4 @@
+_*.html
+*.png
+!mark.png
+*.pdf

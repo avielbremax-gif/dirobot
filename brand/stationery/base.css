@@ -1,0 +1,20 @@
+@font-face{font-family:F;src:url(frank-ruhl-libre-hebrew-700-normal.woff2);font-weight:700}
+@font-face{font-family:F;src:url(frank-ruhl-libre-hebrew-500-normal.woff2);font-weight:500}
+@font-face{font-family:F;src:url(frank-ruhl-libre-hebrew-900-normal.woff2);font-weight:900}
+@font-face{font-family:H;src:url(heebo-hebrew-300-normal.woff2);font-weight:300}
+@font-face{font-family:H;src:url(heebo-hebrew-400-normal.woff2);font-weight:400}
+@font-face{font-family:H;src:url(heebo-hebrew-500-normal.woff2);font-weight:500}
+@font-face{font-family:L;src:url(heebo-latin-300-normal.woff2);font-weight:300}
+@font-face{font-family:L;src:url(heebo-latin-400-normal.woff2);font-weight:400}
+*{margin:0;box-sizing:border-box}
+body{margin:0}
+.blk{background:radial-gradient(ellipse at 30% 0%,#1f1f1f,#0d0d0d 70%);position:relative;overflow:hidden}
+.blk:before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .6 0 0 0 0 .6 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E")}
+.foil{background:linear-gradient(120deg,#8a6326 0%,#d9b469 18%,#fff1c6 30%,#e2bd72 40%,#a8792f 58%,#f0d590 72%,#b98a3e 88%,#e6c77f 100%)}
+.ftxt{background:linear-gradient(120deg,#9a7030 0%,#e2bd72 22%,#fff3cf 34%,#d6ad5e 46%,#a97b32 64%,#efd38c 80%,#c2954a 100%);-webkit-background-clip:text;color:transparent}
+.wm{position:absolute;opacity:.05;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent 98%);filter:grayscale(1) brightness(2.2)}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:L;font-weight:400;letter-spacing:1px}
+.rtl{direction:rtl}
+.ic{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.corner{position:absolute;border-color:#c9a25a;border-style:solid;opacity:.75}

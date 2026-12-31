@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he" dir="ltr"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#000;font-family:Heebo}
+.abs{position:absolute}
+#cam{position:absolute;inset:0;overflow:hidden}
+.scene{position:absolute;inset:0;overflow:hidden;display:none}
+.scene img.photo{position:absolute;left:50%;top:50%;width:1275px;height:2266px;margin:-1133px 0 0 -637px;object-fit:cover}
+.scene .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.15) 30%,rgba(0,0,0,.35) 55%,rgba(0,0,0,.88) 100%)}
+.scene .bgblur{position:absolute;inset:-40px;width:1160px;height:2000px;object-fit:cover}
+.card{position:absolute;left:100px;top:210px;width:880px;height:880px;border-radius:34px;overflow:hidden;
+ box-shadow:0 60px 140px rgba(0,0,0,.85),0 0 0 3px rgba(230,196,120,.85),0 0 90px rgba(230,190,110,.35)}
+.card img{width:100%;height:100%;object-fit:cover}
+.site{position:absolute;left:0;top:0;width:1080px}
+.txt{position:absolute;left:0;right:0;direction:rtl;text-align:center;filter:drop-shadow(0 10px 30px rgba(0,0,0,.9)) drop-shadow(0 2px 4px rgba(0,0,0,.8))}
+.big{font-family:'Frank Ruhl Libre';font-weight:900;line-height:.98;white-space:nowrap}
+.mid{font-family:'Frank Ruhl Libre';font-weight:700;line-height:1.05;white-space:nowrap}
+.sub{font-family:Heebo;font-weight:500;color:#fff;font-size:60px;line-height:1.25}
+.w{display:inline-block;white-space:pre}
+.g{background:linear-gradient(180deg,#fff6d6 0%,#f1d48c 28%,#c99a42 60%,#f5dc98 88%,#fff1c4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wh{color:#fff}
+#flash{inset:0;background:radial-gradient(circle at 50% 45%,#fff6dc 0%,#f2cf82 45%,rgba(240,200,120,.0) 80%);opacity:0;mix-blend-mode:screen}
+#bars{top:56px;left:40px;right:40px;height:8px;display:flex;gap:10px;direction:ltr}
+#bars div{flex:1;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+#bars i{display:block;height:100%;width:0;background:linear-gradient(90deg,#f6dc94,#c99a42)}
+#vig{inset:0;background:radial-gradient(ellipse 85% 70% at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.65) 100%)}
+#grain{inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+#leak{inset:0;mix-blend-mode:screen;opacity:.55}
+.dark{background:radial-gradient(ellipse 80% 55% at 50% 50%,#2b1f0e 0%,#0d0905 55%,#000 100%)}
+.emb{position:absolute;width:1700px;left:-310px;top:980px;opacity:.6}
+.p{position:absolute;border-radius:50%;background:radial-gradient(circle,#ffe7a8 0%,rgba(255,215,140,.6) 35%,rgba(255,200,120,0) 70%)}
+.logo{position:absolute;left:50%;width:470px;margin-left:-235px;top:520px}
+.num{font-family:Heebo;font-weight:500;direction:ltr;letter-spacing:2px}
+</style></head><body>
+<div id="cam"></div>
+<div id="leak" class="abs"></div>
+<div id="flash" class="abs"></div>
+<div id="vig" class="abs"></div>
+<div id="bars" class="abs"></div>
+<div id="grain" class="abs"></div>
+<script src="script.js"></script>
+</body></html>
