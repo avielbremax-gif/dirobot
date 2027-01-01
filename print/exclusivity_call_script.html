@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>תסריט שיחה – שכנוע לבלעדיות | ABH REAL ESTATE</title>
+<style>
+  @font-face { font-family: 'Heebo'; font-weight: 300; src: url('../video-studio/node_modules/@fontsource/heebo/files/heebo-hebrew-300-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 400; src: url('../video-studio/node_modules/@fontsource/heebo/files/heebo-hebrew-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Heebo'; font-weight: 800; src: url('../video-studio/node_modules/@fontsource/heebo/files/heebo-hebrew-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 400; src: url('../video-studio/node_modules/@fontsource/heebo/files/heebo-latin-400-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'HeeboLatin'; font-weight: 800; src: url('../video-studio/node_modules/@fontsource/heebo/files/heebo-latin-800-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Frank'; font-weight: 700; src: url('../video-studio/node_modules/@fontsource/frank-ruhl-libre/files/frank-ruhl-libre-hebrew-700-normal.woff2') format('woff2'); }
+  @font-face { font-family: 'Cormorant'; font-weight: 600; src: url('../video-studio/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2') format('woff2'); }
+  @page { size: A4; margin: 0; }
+  :root { --gold: #b8923f; --gold-l: #e9d5a3; --ink: #1b1813; --mut: #5d564b; --bg: #fffdf8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #e8e4dc; color: var(--ink); font-family: 'Heebo', 'HeeboLatin', sans-serif; font-weight: 400; }
+  .page { width: 210mm; height: 297mm; margin: 0 auto 10mm; background: var(--bg); padding: 13mm 14mm 12mm; position: relative; overflow: hidden; page-break-after: always; }
+  .page::before { content: ''; position: absolute; inset: 6mm; border: 0.6mm solid var(--gold-l); border-radius: 3mm; pointer-events: none; }
+  header { display: flex; align-items: center; justify-content: space-between; border-bottom: 0.5mm solid var(--gold); padding-bottom: 4mm; margin-bottom: 5mm; }
+  header .t1 { font-family: 'Frank'; font-weight: 700; font-size: 25pt; line-height: 1.05; }
+  header .t2 { font-size: 11pt; color: var(--mut); margin-top: 1.5mm; }
+  header img { height: 23mm; filter: drop-shadow(0 0 0.3mm rgba(0,0,0,.25)); }
+  h2 { font-family: 'Frank'; font-weight: 700; font-size: 14.5pt; margin: 0 0 2mm; display: flex; align-items: center; gap: 2.5mm; }
+  h2 .n { width: 8mm; height: 8mm; border-radius: 50%; background: var(--ink); color: var(--gold-l); font-family: 'HeeboLatin'; font-weight: 800; font-size: 11pt; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  h2 .time { font-family: 'Heebo'; font-weight: 300; font-size: 9.5pt; color: var(--mut); }
+  section { margin-bottom: 4.2mm; }
+  .say { background: #faf3e2; border-right: 1.2mm solid var(--gold); border-radius: 1.5mm; padding: 2.4mm 3.5mm; font-size: 11pt; line-height: 1.5; margin: 1.5mm 0; }
+  .say b { color: #7a5a1c; }
+  .goal { font-size: 9.5pt; color: var(--mut); margin-top: 1mm; }
+  .goal::before { content: '◆ '; color: var(--gold); }
+  ul { margin: 1mm 0; padding-right: 5mm; font-size: 10.8pt; line-height: 1.55; }
+  ul.checks { list-style: none; padding: 0; columns: 2; column-gap: 6mm; }
+  ul.checks li::before { content: '✓  '; color: var(--gold); font-weight: 800; }
+  .tip { display: flex; gap: 2mm; align-items: flex-start; font-size: 10pt; background: #f2efe8; border-radius: 1.5mm; padding: 2mm 3mm; margin-top: 1.5mm; }
+  .tip::before { content: '👈'; }
+  .notes { border: 0.3mm dashed var(--gold); border-radius: 2mm; padding: 2mm 3mm; font-size: 9.5pt; color: var(--mut); }
+  .notes .line { border-bottom: 0.3mm solid #ddd3bd; height: 7mm; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 10.6pt; line-height: 1.45; margin-top: 1mm; }
+  th { background: var(--ink); color: var(--gold-l); font-weight: 800; padding: 2.4mm 3mm; text-align: right; }
+  th:first-child { border-radius: 0 2mm 0 0; } th:last-child { border-radius: 2mm 0 0 0; }
+  td { padding: 2.6mm 3mm; border-bottom: 0.3mm solid #e6dcc4; vertical-align: top; }
+  td:first-child { font-weight: 800; width: 31%; background: #fbf6ea; }
+  tr:last-child td { border-bottom: none; }
+  .close { background: var(--ink); color: #f6efe0; border-radius: 2.5mm; padding: 4mm 5mm; }
+  .close h2 { color: var(--gold-l); }
+  .close .say { background: rgba(255,255,255,.07); color: #fff; border-right-color: var(--gold-l); }
+  .close .tip { background: rgba(255,255,255,.08); color: #f6efe0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  footer { position: absolute; left: 14mm; right: 14mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 8.5pt; color: var(--mut); border-top: 0.3mm solid var(--gold-l); padding-top: 2mm; }
+  footer .brand { font-family: 'Cormorant'; font-weight: 600; letter-spacing: .12em; color: var(--gold); }
+  .rule { font-size: 9.5pt; color: var(--mut); text-align: center; margin-top: 2mm; }
+  @media print { body { background: none; } .page { margin: 0; } }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<div class="page">
+  <header>
+    <div>
+      <div class="t1">תסריט שיחה: שכנוע לבלעדיות</div>
+      <div class="t2">מקשיבים קודם · משקפים את הבעיה · מציעים פתרון · קובעים פגישה</div>
+    </div>
+    <img src="../video-studio/render/tex/logo.png" alt="ABH REAL ESTATE">
+  </header>
+
+  <section>
+    <h2><span class="n">1</span> פתיחה <span class="time">· 30 שניות</span></h2>
+    <div class="say">"שלום <b>[שם]</b>, מדבר אביאל בן הרוש מ-ABH נדל״ן. הבנתי שאתם שוקלים למכור את הדירה ב<b>[רחוב]</b>. יש לך שתי דקות? אני רוצה להבין מה חשוב לכם — לפני שאני מציע משהו."</div>
+    <div class="goal">המטרה: לשאול ולהקשיב — לא למכור.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span> שאלות בירור <span class="time">· החלק הכי חשוב</span></h2>
+    <div class="grid2">
+      <ul>
+        <li>למה אתם מוכרים עכשיו? לאן עוברים?</li>
+        <li>יש תאריך יעד?</li>
+        <li>כבר פרסמתם? עם כמה מתווכים?</li>
+      </ul>
+      <ul>
+        <li>איך הלך עד עכשיו? היו פניות רציניות?</li>
+        <li>מה המחיר שהייתם רוצים לקבל?</li>
+        <li>מה הכי מטריד אתכם בתהליך?</li>
+      </ul>
+    </div>
+    <div class="tip">רשום את התשובות — בהן משתמשים בהמשך השיחה.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span> לשקף את הבעיה</h2>
+    <div class="say">"כלומר, הדירה בפרסום כבר <b>[X]</b> זמן, אצל כמה מתווכים, ועדיין אין קונה רציני. זה מאוד נפוץ — ויש לזה סיבה."</div>
+    <div class="say">"כשדירה מופיעה אצל הרבה מתווכים, כל אחד מפרסם במחיר אחר ועם תמונות אחרות. הקונה רואה את זה ומרגיש שמשהו לא בסדר — ומתחילים לדבר איתכם על הורדת מחיר."</div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span> להציג את הפתרון: בלעדיות</h2>
+    <div class="say">"בבלעדיות יש אחד שאחראי על הכל — ומחויב לתוצאה. אצלנו זה אומר:"</div>
+    <ul class="checks">
+      <li>מחיר נכון מההתחלה — אחרי הערכת שווי</li>
+      <li>צילום והצגה ברמה גבוהה, כולל סרטון</li>
+      <li>חשיפה רחבה וממוקדת: אתר, מאגר ורשתות</li>
+      <li>סינון קונים — לא פותחים דלת לכל אחד</li>
+      <li>משא ומתן מעמדה חזקה</li>
+      <li>עדכון קבוע — כל שבוע יודעים מה קורה</li>
+    </ul>
+  </section>
+
+  <section class="notes">
+    <b>הערות מהשיחה:</b>
+    <div class="line"></div><div class="line"></div><div class="line"></div>
+  </section>
+
+  <footer><span>שם הלקוח: ______________ &nbsp;·&nbsp; נכס: ______________ &nbsp;·&nbsp; תאריך: ________</span><span class="brand">ABH REAL ESTATE</span></footer>
+</div>
+
+<!-- PAGE 2 -->
+<div class="page">
+  <header>
+    <div>
+      <div class="t1">טיפול בהתנגדויות וסגירה</div>
+      <div class="t2">מסכימים עם התחושה · מסבירים בשקט · חוזרים לשאלה</div>
+    </div>
+    <img src="../video-studio/render/tex/logo.png" alt="ABH REAL ESTATE">
+  </header>
+
+  <section>
+    <h2><span class="n">5</span> התנגדויות נפוצות</h2>
+    <table>
+      <tr><th>הלקוח אומר</th><th>אתה עונה</th></tr>
+      <tr><td>"אני לא רוצה להתחייב."</td><td>"מובן. בדיוק בגלל זה הבלעדיות לתקופה מוגדרת, ואתם מקבלים ממני תוכנית עבודה כתובה. אם לא עמדתי בה — אתם רואים את זה."</td></tr>
+      <tr><td>"יותר מתווכים = יותר קונים."</td><td>"נשמע הגיוני, אבל הקונים בביתר הם אותם קונים. השאלה היא לא כמה מודעות יש — אלא איך הדירה מוצגת ומי נלחם על המחיר."</td></tr>
+      <tr><td>"מתווך אחר מבטיח לי מחיר גבוה יותר."</td><td>"אני לא אבטיח מחיר כדי לקבל את הדירה. אני אראה לכם מאיפה המחיר שלי מגיע. מחיר גבוה מדי בהתחלה זה בדרך כלל מה שתוקע דירה."</td></tr>
+      <tr><td>"אני אמכור לבד."</td><td>"זו אפשרות. שאלה אחת: מי יסנן את הקונים, ינהל את המשא ומתן ויטפל בבירוקרטיה? זו בדיוק העבודה שלי."</td></tr>
+      <tr><td>"צריך לחשוב על זה."</td><td>"בטח. מה בדיוק אתם רוצים לבדוק? אולי אני יכול לעזור עכשיו." ואם עדיין לא: "אשלח לכם סיכום קצר — נדבר ב<b>[יום]</b>?"</td></tr>
+    </table>
+  </section>
+
+  <section class="close">
+    <h2><span class="n" style="background:var(--gold-l);color:var(--ink)">6</span> סגירה — קובעים פגישה</h2>
+    <div class="say">"מה דעתכם שניפגש בדירה, אעשה לכם הערכת שווי בלי התחייבות, ואראה לכם בדיוק איך אני אשווק אותה? מתאים לכם <b style="color:var(--gold-l)">[יום]</b> או <b style="color:var(--gold-l)">[יום]</b>?"</div>
+    <div class="tip">תמיד שתי אפשרויות זמן — לא "מתי נוח לך".</div>
+  </section>
+
+  <section>
+    <h2><span class="n">7</span> אחרי השיחה</h2>
+    <ul>
+      <li><b>תוך שעה:</b> הודעת וואטסאפ עם סיכום השיחה + סרטון הבלעדיות.</li>
+      <li><b>לא ענו תוך 3 ימים:</b> הודעת מעקב קצרה ולא לוחצת.</li>
+      <li><b>בפגישה:</b> הערכת שווי מסודרת + תוכנית שיווק כתובה לדירה.</li>
+    </ul>
+  </section>
+
+  <section class="notes">
+    <b>פגישה נקבעה ל:</b> ______________ &nbsp;&nbsp; <b>שעה:</b> ________ &nbsp;&nbsp; <b>הערות:</b>
+    <div class="line"></div><div class="line"></div>
+  </section>
+
+  <div class="rule">לא מבטיחים מחיר או זמן מכירה · מדברים רק על מה שאפשר לעמוד בו</div>
+  <footer><span>אביאל בן הרוש · WhatsApp 053-493-9277 · abhrealestate.co.il</span><span class="brand" style="font-family:Frank;letter-spacing:0;font-size:10pt">הנכס שלכם, המשימה שלנו.</span></footer>
+</div>
+
+</body>
+</html>

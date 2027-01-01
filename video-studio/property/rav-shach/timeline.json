@@ -1,0 +1,20 @@
+{
+  "bpm": 120,
+  "beat": 0.5,
+  "fps": 30,
+  "duration": 15.0,
+  "width": 1080,
+  "height": 1920,
+  "hook_hits": [0.02, 2.0],
+  "sections": {
+    "tension_start": 0.5,
+    "tension_end": 2.0,
+    "groove_start": 2.0,
+    "build_start": 8.0,
+    "build_end": 10.0
+  },
+  "match_cuts": [4.0, 7.0],
+  "drop": 10.0,
+  "drop_hits": [10.0, 11.0, 12.0],
+  "outro_hit": 13.0
+}

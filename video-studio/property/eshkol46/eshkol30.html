@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@700;900&family=Heebo:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+<!-- Eshkol 30s status v2 (1080x1920, 120 BPM, beat 0.5s). Facts from the developer's brochure only.
+     Logo only — no agent name/phone (Aviel's request). No people, no building number. -->
+<style>
+  :root { --gold:#E2BE72; --gold2:#FFE7A8; --ink:#0B0906; --cream:#F6EFDF; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { width:1080px; height:1920px; background:#000; overflow:hidden; }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:Heebo, sans-serif; color:var(--cream); background:#000; }
+  #world { position:absolute; inset:0; }
+  .shot { position:absolute; inset:0; overflow:hidden; opacity:0; }
+  .shot img.bg { position:absolute; left:0; top:0; transform-origin:0 0; }
+  .g { background:linear-gradient(180deg,#FFF4CF 0%, #F2CF7E 35%, #C8923A 62%, #FBE3A2 80%, #B98535 100%); -webkit-background-clip:text; color:transparent; }
+  .serif { font-family:'Frank Ruhl Libre', serif; font-weight:900; }
+  .shade { position:absolute; left:0; right:0; pointer-events:none; }
+  #logo { position:absolute; top:150px; right:56px; height:140px; z-index:40; filter:drop-shadow(0 4px 16px rgba(0,0,0,.7)); transform-origin:100% 0; }
+  .cap { position:absolute; left:40px; right:40px; text-align:center; z-index:25; text-shadow:0 6px 30px rgba(0,0,0,.7); line-height:1.08; }
+  .cap span { display:inline-block; }
+  svg.lines { position:absolute; inset:0; z-index:22; overflow:visible; }
+  .dot { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; background:var(--gold2); z-index:23;
+         box-shadow:0 0 0 6px rgba(226,190,114,.35), 0 0 24px rgba(255,210,130,.9); }
+  .tag { position:absolute; z-index:24; white-space:nowrap; background:rgba(12,10,7,.75); border:2px solid var(--gold); border-radius:14px;
+         padding:12px 26px 14px; font-weight:800; font-size:44px; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+  .tag b { color:var(--gold2); }
+  .thumb { position:absolute; z-index:24; width:380px; background:rgba(12,10,7,.82); border:2px solid var(--gold); border-radius:16px; overflow:hidden; box-shadow:0 14px 36px rgba(0,0,0,.6); }
+  .thumb img { display:block; width:100%; height:220px; object-fit:cover; }
+  .thumb div { text-align:center; font-weight:800; font-size:40px; padding:8px 10px 12px; color:#fff; }
+  .badge { position:absolute; right:70px; z-index:24; display:flex; align-items:center; gap:22px; padding:16px 30px 16px 36px; border-radius:60px;
+           background:rgba(12,10,7,.78); border:2px solid rgba(226,190,114,.8); font-size:46px; font-weight:800; color:#fff; box-shadow:0 10px 30px rgba(0,0,0,.45); }
+  .badge svg, .spec svg { width:58px; height:58px; flex:0 0 auto; stroke:var(--gold2); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .num { direction:ltr; unicode-bidi:isolate; display:inline-block; }
+  .spec { position:absolute; left:0; right:0; top:820px; z-index:25; text-align:center; }
+  .spec svg { width:150px; height:150px; stroke-width:1.6; filter:drop-shadow(0 0 18px rgba(255,200,110,.6)); }
+  .spec .t { font-size:104px; margin-top:20px; }
+  .spec .s { font-size:46px; color:#E9DFC9; font-weight:500; margin-top:10px; }
+  .counter { font-size:250px; line-height:1; }
+  #frame { position:absolute; inset:34px; z-index:35; border:2px solid rgba(226,190,114,.55); border-radius:6px; pointer-events:none; }
+  #flash { position:absolute; inset:0; z-index:45; background:radial-gradient(circle at 50% 45%, #FFF6DA 0%, #E8C27A 40%, rgba(232,194,122,0) 75%); opacity:0; mix-blend-mode:screen; }
+  #bars { position:absolute; inset:0; z-index:44; pointer-events:none; }
+  #bars::before, #bars::after { content:''; position:absolute; left:0; right:0; height:var(--bar,0px); background:#000; }
+  #bars::before { top:0; } #bars::after { bottom:0; }
+  .p { position:absolute; border-radius:50%; background:radial-gradient(circle, rgba(255,226,160,.9), rgba(255,200,110,0) 70%); z-index:30; }
+  #end { position:absolute; inset:0; z-index:38; text-align:center; opacity:0; }
+  #end img { position:absolute; left:50%; top:520px; width:520px; transform:translateX(-50%); filter:drop-shadow(0 0 40px rgba(255,200,110,.35)); }
+  #end .by { position:absolute; left:0; right:0; top:1150px; font-size:52px; font-weight:700; color:var(--gold2); letter-spacing:2px; }
+  #end .ask { position:absolute; left:0; right:0; top:1290px; }
+  #end .ask span { display:inline-block; padding:22px 60px 26px; border-radius:60px; font-size:60px; font-weight:900; color:#1a1206;
+                   background:linear-gradient(180deg,#FFF0C2 0%, #E8C27A 45%, #B9873A 100%); box-shadow:0 0 40px rgba(255,190,90,.45); }
+  #end .disc { position:absolute; left:0; right:0; top:1600px; font-size:30px; color:#A79E8C; }
+</style></head>
+<body>
+<div id="stage">
+  <div id="world">
+    <div class="shot" id="aN"><img class="bg" src="src/aerial_night.jpg"></div>
+    <div class="shot" id="aD"><img class="bg" src="src/aerial_day.jpg"></div>
+    <div class="shot" id="fr"><img class="bg" src="src/front.jpg"></div>
+    <div class="shot" id="ki"><img class="bg" src="src/kitchen.jpg"></div>
+    <div class="shot" id="di"><img class="bg" src="src/dining.jpg"></div>
+    <div class="shot" id="ki2"><img class="bg" src="src/kitchen.jpg"></div>
+    <div class="shot" id="lo"><img class="bg" src="src/lobby.jpg"></div>
+    <div class="shot" id="aN2"><img class="bg" src="src/aerial_night.jpg"></div>
+  </div>
+  <div class="shade" id="topShade" style="top:0;height:760px;background:linear-gradient(180deg,rgba(8,6,4,.88),rgba(8,6,4,0));z-index:20"></div>
+  <div class="shade" id="botShade" style="bottom:0;height:760px;background:linear-gradient(0deg,#0B0906 0%,rgba(11,9,6,.92) 30%,rgba(11,9,6,0) 100%);z-index:20"></div>
+  <div class="shade" id="dim" style="inset:0;background:#0B0906;z-index:21;opacity:0"></div>
+  <svg class="lines" id="lines" width="1080" height="1920"></svg>
+  <div id="frame"></div>
+  <img id="logo" src="../../assets/brand/logo_gold_noname.png">
+  <div id="end"><img src="../../assets/brand/logo_gold_noname.png"><div class="by">בשיווק ABH נדל״ן</div>
+    <div class="ask"><span>לפרטים — השיבו לסטטוס</span></div><div class="disc">הדמיות להמחשה בלבד · הפרטים לפי חוברת היזם</div></div>
+  <div id="bars"></div>
+  <div id="flash"></div>
+</div>
+<script>
+const W = 1080, H = 1920;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const E = {
+  lin: x => x, io: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  outExpo: x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x), inExpo: x => x <= 0 ? 0 : Math.pow(2, 10 * x - 10),
+  outBack: x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); },
+};
+const seg = (t, a, b, e = E.lin) => e(clamp((t - a) / (b - a)));
+const mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const stage = $('stage');
+
+// ---------------- shots (cx, cy = image point at frame centre; s = scale). Landscape stills need s >= 1920/ih.
+const SH = {
+  aN:  { iw: 1536, ih: 1024, t0: 0.0,  t1: 3.05, cam: p => ({ cx: mix(560, 640, p), cy: 512, s: mix(2.25, 1.9, E.outExpo(p)) }) },
+  aD:  { iw: 1536, ih: 1024, t0: 3.0,  t1: 7.05, cam: p => ({ cx: mix(700, 1010, E.io(p)), cy: 512, s: mix(1.9, 2.05, p) }) },
+  fr:  { iw: 1024, ih: 1536, t0: 7.0,  t1: 11.05, cam: p => { const s = mix(1.82, 1.6, E.io(p)); return { cx: 520, cy: 960 / s + 4, s }; } },
+  ki:  { iw: 1600, ih: 888,  t0: 11.0, t1: 13.05, cam: p => ({ cx: mix(1000, 760, p), cy: 444, s: mix(2.3, 2.17, p) }) },
+  di:  { iw: 1578, ih: 877,  t0: 13.0, t1: 15.05, cam: p => ({ cx: mix(1000, 1120, p), cy: 438, s: mix(2.2, 2.32, p) }) },
+  ki2: { iw: 1600, ih: 888,  t0: 15.0, t1: 17.05, cam: p => ({ cx: mix(420, 560, p), cy: 444, s: mix(2.2, 2.3, p) }) },
+  lo:  { iw: 1578, ih: 888,  t0: 17.0, t1: 21.05, cam: p => ({ cx: mix(600, 900, p), cy: 444, s: mix(2.17, 2.3, p) }) },
+  aN2: { iw: 1536, ih: 1024, t0: 21.0, t1: 30.0, cam: p => ({ cx: mix(600, 640, p), cy: 512, s: mix(1.9, 2.4, E.io(p)) }) },
+};
+const camOf = (k, t) => { const S = SH[k]; return S.cam(clamp((t - S.t0) / (S.t1 - S.t0))); };
+const toFrame = (c, ax, ay) => [W / 2 + (ax - c.cx) * c.s, H / 2 + (ay - c.cy) * c.s];
+
+// ---------------- icons
+const IC = {
+  rail: '<svg viewBox="0 0 48 48"><rect x="12" y="6" width="24" height="28" rx="6"/><path d="M12 22h24M18 34l-6 8M30 34l6 8M17 28h.01M31 28h.01M20 6l2-3h4l2 3"/></svg>',
+  tree: '<svg viewBox="0 0 48 48"><path d="M24 44V26M24 30l-6-5M24 27l7-6"/><path d="M24 4c-8 0-14 6-14 13 0 6 5 11 14 11s14-5 14-11c0-7-6-13-14-13z"/></svg>',
+  shul: '<svg viewBox="0 0 48 48"><path d="M8 44V20L24 8l16 12v24z"/><path d="M19 44V32a5 5 0 0110 0v12"/><path d="M24 14l3 5h-6zM24 22l-3-5h6z"/></svg>',
+  shop: '<svg viewBox="0 0 48 48"><path d="M6 18l4-10h28l4 10z"/><path d="M8 18v24h32V18"/><path d="M18 42V30h12v12"/></svg>',
+  lift: '<svg viewBox="0 0 48 48"><rect x="8" y="4" width="32" height="40" rx="3"/><path d="M24 4v40M15 18l3-4 3 4M27 14l3 4 3-4"/></svg>',
+  clock: '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 13v11l7 5"/></svg>',
+  heat: '<svg viewBox="0 0 48 48"><path d="M6 40h36"/><path d="M14 34c-4-5 4-8 0-14s4-9 0-14M24 34c-4-5 4-8 0-14s4-9 0-14M34 34c-4-5 4-8 0-14s4-9 0-14"/></svg>',
+  chef: '<svg viewBox="0 0 48 48"><rect x="6" y="20" width="36" height="22" rx="2"/><path d="M6 28h36M18 20v-6M30 20v-6M14 14h20"/><circle cx="15" cy="35" r="2"/><circle cx="33" cy="35" r="2"/></svg>',
+  shield: '<svg viewBox="0 0 48 48"><path d="M24 4l16 6v12c0 10-7 18-16 22C15 40 8 32 8 22V10z"/><path d="M17 24l5 5 9-10"/></svg>',
+};
+
+// ---------------- captions (word by word). enter: 'rise' | 'slam'
+const caps = [];
+function cap(html, y, size, t0, tOut, enter = 'rise', step = 0.1, cls = '') {
+  const el = document.createElement('div'); el.className = 'cap ' + cls; el.style.top = y + 'px'; el.style.fontSize = size + 'px';
+  el.innerHTML = html.split('|').map(w => `<span>${w}</span>`).join(' ');
+  stage.appendChild(el); caps.push({ el, t0, tOut, step, enter, ws: [...el.children] });
+}
+const G = w => `<span class="g serif">${w}</span>`;
+// hook
+cap(G('ירושלים.'), 330, 150, -1, 2.0, 'rise');
+cap('סטנדרט|חדש|של|' + G('יוקרה.'), 520, 90, 0.5, 2.0, 'rise', 0.1);
+cap(G('יוקרה') + '|' + G('בירושלים'), 360, 120, 2.0, 2.95, 'slam', 0.1);
+// location
+cap('מיקום|' + G('פרמיום'), 330, 100, 3.1, 6.95, 'rise');
+// building
+cap(G('פרויקט') + '|' + G('בוטיק') + '|' + G('חדש'), 1540, 104, 7.4, 10.95, 'rise');
+cap('בתכנון|אדריכלים|ומעצבים|מובילים', 1680, 46, 8.0, 10.95, 'rise', 0.08);
+// apartments
+cap('דירות', 330, 80, 11.1, 12.95, 'rise');
+cap('<span class="num g serif">3 · 4 · 5</span>', 1240, 190, 11.3, 12.95, 'slam');
+cap('חדרים', 1460, 90, 11.6, 12.95, 'rise');
+cap('עד', 330, 80, 13.1, 14.95, 'rise');
+cap('מ״ר|של|מרחב', 1500, 84, 13.4, 14.95, 'rise');
+cap('מרפסת|סוכה|' + G('16 מ״ר'), 1250, 96, 15.1, 16.95, 'slam', 0.12);
+cap('ו-2|' + G('יחידות|הורים').replace('|', ' '), 1420, 96, 15.6, 16.95, 'slam', 0.12);
+// build-up
+cap('ועכשיו,', 760, 84, 21.2, 22.45, 'rise');
+cap(G('מבצע') + '|' + G('מיוחד') + '|' + G('לרוכשים'), 880, 108, 21.6, 22.45, 'slam', 0.18);
+// drop
+cap('רק', 560, 120, 23.0, 26.95, 'slam');
+cap('<span class="num g serif">20%</span>', 680, 300, 23.0, 26.95, 'slam');
+cap('בחתימה', 1000, 120, 23.25, 26.95, 'slam', 0, 'serif');
+cap('כל|היתרה', 1230, 84, 24.0, 26.95, 'rise');
+cap(G('שנה') + '|' + G('אחרי') + '|' + G('האכלוס'), 1340, 104, 25.0, 26.95, 'slam', 0.12);
+
+// counter 0 -> 148 (dining shot)
+const counter = document.createElement('div'); counter.className = 'cap'; counter.style.top = '1230px';
+counter.innerHTML = '<span class="counter num g serif">0</span>'; stage.appendChild(counter);
+const counterNum = counter.querySelector('.counter');
+
+// ---------------- callouts
+const lines = $('lines'), calls = [];
+function callout(k, ax, ay, dx, dy, html, t0, tOut, thumb) {
+  const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  ln.setAttribute('stroke', '#E2BE72'); ln.setAttribute('stroke-width', '3'); lines.appendChild(ln);
+  const dot = document.createElement('div'); dot.className = 'dot'; stage.appendChild(dot);
+  const box = document.createElement('div');
+  if (thumb) { box.className = 'thumb'; box.innerHTML = `<img src="${thumb}"><div>${html}</div>`; } else { box.className = 'tag'; box.innerHTML = html; }
+  stage.appendChild(box); calls.push({ k, ax, ay, dx, dy, t0, tOut, ln, dot, box, thumb });
+}
+callout('fr', 330, 760, 30, -300, 'לובי מפואר', 7.5, 10.95, 'src/lobby.jpg');
+callout('fr', 720, 620, 40, 330, 'מטבח מעצבים', 8.5, 10.95, 'src/kitchen.jpg');
+callout('fr', 560, 300, -10, -40, 'מרחב למשפחה', 9.5, 10.95, 'src/dining.jpg');
+
+// ---------------- location badges
+const badges = [];
+function badge(icon, txt, y, t0, tOut) {
+  const el = document.createElement('div'); el.className = 'badge'; el.style.top = y + 'px'; el.innerHTML = IC[icon] + `<span>${txt}</span>`;
+  stage.appendChild(el); badges.push({ el, t0, tOut });
+}
+badge('rail', 'סמוך לרכבת הקלה', 1330, 4.0, 6.95);
+badge('tree', 'פארקים בסביבה', 1460, 4.8, 6.95);
+badge('shul', 'בתי כנסת במרחק הליכה', 1590, 5.6, 6.95);
+
+// ---------------- spec rapid-fire (lobby background, on the beat)
+const specs = [];
+function spec(icon, t, s, t0, t1) {
+  const el = document.createElement('div'); el.className = 'spec'; el.innerHTML = IC[icon] + `<div class="t g serif">${t}</div><div class="s">${s}</div>`;
+  stage.appendChild(el); specs.push({ el, t0, t1 });
+}
+spec('lift', 'מעלית שבת', 'מעלית מפוארת בבניין', 17.0, 17.8);
+spec('clock', 'שעון שבת', 'שולט על כל הדירה', 17.8, 18.6);
+spec('heat', 'חימום תת-רצפתי', 'על בסיס משאבות חום', 18.6, 19.4);
+spec('chef', 'מטבח מעצבים', 'משטחי אבן קיסר', 19.4, 20.2);
+spec('shield', 'ממ״ד', 'מהדור החדש', 20.2, 21.0);
+
+// ---------------- gold particles (deterministic)
+const parts = [];
+for (let i = 0; i < 26; i++) {
+  const r = n => (Math.sin(i * 127.1 + n * 311.7) * 43758.5453) % 1, a = Math.abs;
+  const el = document.createElement('div'); el.className = 'p'; const sz = 10 + a(r(1)) * 34;
+  el.style.width = el.style.height = sz + 'px'; stage.appendChild(el);
+  parts.push({ el, x: a(r(2)) * W, y: a(r(3)) * H, v: 30 + a(r(4)) * 80, ph: a(r(5)) * 6.28 });
+}
+
+const HITS = [0.5, 2.0, 3.0, 7.0, 11.0, 13.0, 15.0, 17.0, 23.0, 24.0, 25.0, 27.0];
+window.renderAt = function (t) {
+  // camera shake on hits
+  let sh = 0; for (const h of HITS) if (t >= h) sh = Math.max(sh, Math.exp(-(t - h) / 0.12) * (h >= 23 && h < 26 ? 16 : 7));
+  $('world').style.transform = `translate(${(Math.sin(t * 91) * sh).toFixed(1)}px, ${(Math.cos(t * 73) * sh).toFixed(1)}px) scale(${(1 + sh * 0.002).toFixed(4)})`;
+  for (const k in SH) {
+    const S = SH[k], el = $(k), c = camOf(k, t);
+    const fi = k === 'aN' ? 1 : seg(t, S.t0, S.t0 + 0.12, E.io), fo = k === 'aN2' ? 1 : 1 - seg(t, S.t1 - 0.06, S.t1, E.io);
+    el.style.opacity = (t >= S.t0 - 0.01 && t <= S.t1 + 0.01) ? Math.min(fi, fo) : 0;
+    let blur = k === 'lo' ? 8 : 0;
+    el.querySelector('img').style.transform = `translate(${(W / 2 - c.cx * c.s).toFixed(2)}px, ${(H / 2 - c.cy * c.s).toFixed(2)}px) scale(${c.s.toFixed(4)})`;
+    el.style.filter = blur ? `blur(${blur}px) brightness(.55)` : (k === 'aN2' ? `brightness(${(1 - 0.45 * seg(t, 21, 22.9)).toFixed(3)})` : '');
+  }
+  // flashes on match cuts and drop
+  let fl = 0; for (const [h, a] of [[3, .55], [7, .55], [11, .45], [17, .45], [23, 1], [27, .6]]) fl = Math.max(fl, Math.max(0, 1 - Math.abs(t - h) / 0.18) * a);
+  $('flash').style.opacity = fl.toFixed(3);
+  // letterbox squeeze during the build, release on the drop
+  const bar = seg(t, 21.0, 22.9, E.io) * (1 - seg(t, 23.0, 23.25, E.outExpo)) * 330;
+  $('bars').style.setProperty('--bar', bar.toFixed(0) + 'px');
+  $('dim').style.opacity = (0.45 * seg(t, 22.9, 23.0) + 0.3 * seg(t, 26.7, 27.3)).toFixed(3);
+  $('botShade').style.opacity = t < 3 ? 0.6 : 1;
+  // logo: small in the corner; becomes the end card
+  const pe = seg(t, 27.0, 27.7, E.outExpo);
+  $('logo').style.opacity = (1 - pe).toFixed(3);
+  const endEl = $('end'); endEl.style.opacity = pe.toFixed(3);
+  endEl.querySelector('img').style.transform = `translateX(-50%) scale(${(0.8 + 0.2 * pe + 0.03 * seg(t, 27.7, 30)).toFixed(4)})`;
+  endEl.querySelector('.ask').style.opacity = seg(t, 27.8, 28.3).toFixed(3);
+  endEl.querySelector('.disc').style.opacity = seg(t, 28.2, 28.7).toFixed(3);
+  // captions
+  for (const C of caps) {
+    const out = C.tOut == null ? 0 : seg(t, C.tOut - 0.18, C.tOut, E.io);
+    C.el.style.opacity = (C.t0 > 0 && t < C.t0 - 0.001) || (C.tOut != null && t > C.tOut) ? 0 : 1 - out;
+    C.ws.forEach((w, i) => {
+      const a = C.t0 + i * C.step;
+      if (C.enter === 'slam') {
+        const p = C.t0 < 0 ? 1 : seg(t, a, a + 0.28, E.outExpo);
+        w.style.opacity = clamp(p * 2).toFixed(3); w.style.transform = `scale(${(1.6 - 0.6 * p - out * 0.2).toFixed(3)})`;
+      } else {
+        const p = C.t0 < 0 ? 1 : seg(t, a, a + 0.5, E.outExpo);
+        w.style.opacity = p.toFixed(3); w.style.transform = `translateY(${((1 - p) * 70 - out * 40).toFixed(1)}px)`;
+      }
+    });
+  }
+  // counter
+  const pc = seg(t, 13.2, 14.4, E.outExpo);
+  counter.style.opacity = (t >= 13.1 && t < 14.95) ? 1 - seg(t, 14.77, 14.95) : 0;
+  counterNum.textContent = Math.round(148 * pc);
+  counterNum.style.transform = `scale(${(0.8 + 0.2 * seg(t, 13.1, 13.4, E.outBack)).toFixed(3)})`;
+  // callouts
+  for (const C of calls) {
+    const c = camOf(C.k, t), [x, y] = toFrame(c, C.ax, C.ay);
+    const pl = seg(t, C.t0, C.t0 + 0.3, E.outExpo), pb = seg(t, C.t0 + 0.15, C.t0 + 0.55, E.outBack);
+    const on = t >= C.t0 && t <= C.tOut ? 1 - seg(t, C.tOut - 0.15, C.tOut) : 0;
+    const tx = x + C.dx, ty = y + C.dy;
+    C.ln.setAttribute('x1', x.toFixed(1)); C.ln.setAttribute('y1', y.toFixed(1));
+    C.ln.setAttribute('x2', (x + (tx - x) * pl).toFixed(1)); C.ln.setAttribute('y2', (y + (ty - y) * pl).toFixed(1));
+    C.ln.style.opacity = on; C.dot.style.opacity = on;
+    C.dot.style.left = x.toFixed(1) + 'px'; C.dot.style.top = y.toFixed(1) + 'px';
+    C.dot.style.transform = `scale(${(0.6 + 0.4 * pl + 0.15 * Math.sin(t * 7)).toFixed(3)})`;
+    const bw = C.box.offsetWidth, bh = C.box.offsetHeight;
+    C.box.style.left = Math.max(60, Math.min(W - 60 - bw, tx - bw / 2)).toFixed(1) + 'px';
+    C.box.style.top = (C.thumb ? ty - bh / 2 : ty - bh).toFixed(1) + 'px';
+    C.box.style.opacity = (on * clamp(pb * 1.6)).toFixed(3); C.box.style.transform = `scale(${(0.55 + 0.45 * pb).toFixed(3)})`;
+  }
+  for (const B of badges) {
+    const p = seg(t, B.t0, B.t0 + 0.45, E.outBack), on = t >= B.t0 && t <= B.tOut ? 1 - seg(t, B.tOut - 0.15, B.tOut) : 0;
+    B.el.style.opacity = (on * clamp(p * 1.5)).toFixed(3); B.el.style.transform = `translateX(${((1 - p) * -180).toFixed(1)}px)`;
+  }
+  for (const S of specs) {
+    const on = t >= S.t0 && t < S.t1, p = seg(t, S.t0, S.t0 + 0.25, E.outExpo);
+    S.el.style.opacity = on ? clamp(p * 1.5) : 0; S.el.style.transform = `scale(${(1.35 - 0.35 * p).toFixed(3)})`;
+  }
+  const pv = t > 21 ? 1 : 0.55;
+  for (const P of parts) {
+    const y = ((P.y - P.v * t) % H + H) % H, x = P.x + Math.sin(t * 0.8 + P.ph) * 30;
+    P.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    P.el.style.opacity = (pv * (0.35 + 0.35 * Math.sin(t * 2 + P.ph))).toFixed(3);
+  }
+};
+window.renderAt(0);
+</script>
+</body></html>

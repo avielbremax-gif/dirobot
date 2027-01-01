@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800;900&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --gold:#E2BE72; --gold2:#FFE7A8; --deep:#A9782C; --ink:#070604; --cream:#F6EFDF; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { background:#000; }
+  .s { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:Heebo, sans-serif; color:var(--cream);
+       background:radial-gradient(ellipse 900px 700px at 50% 30%, #241a0b 0%, #0d0a06 55%, #050403 100%); }
+  .g { background:linear-gradient(180deg,#FFF4CF 0%, #F2CF7E 35%, #C8923A 62%, #FBE3A2 80%, #B98535 100%);
+       -webkit-background-clip:text; color:transparent; filter:drop-shadow(0 4px 14px rgba(0,0,0,.75)); }
+  .streak { position:absolute; height:2px; transform-origin:left center; z-index:1;
+            background:linear-gradient(90deg, rgba(255,214,140,0), rgba(255,226,160,.95), rgba(255,214,140,0)); filter:blur(.5px); }
+  .bokeh span { position:absolute; border-radius:50%; z-index:1;
+     background:radial-gradient(circle, rgba(255,214,140,.9) 0%, rgba(255,180,80,.3) 45%, rgba(255,180,80,0) 70%); }
+
+  .logo { position:absolute; top:44px; left:50%; transform:translateX(-50%); height:210px; z-index:3; filter:drop-shadow(0 6px 20px rgba(0,0,0,.7)); }
+  .pres { position:absolute; top:70px; left:60px; z-index:3; text-align:center; font-size:27px; line-height:1.35; color:var(--gold2);
+          padding:12px 22px; border-top:1px solid rgba(226,190,114,.6); border-bottom:1px solid rgba(226,190,114,.6); }
+
+  .title { position:absolute; top:282px; width:100%; text-align:center; font-size:86px; font-weight:900; line-height:1; z-index:3; }
+  .sub { position:absolute; top:388px; width:100%; text-align:center; font-size:40px; font-weight:500; z-index:3; }
+  .orn { position:absolute; top:452px; left:50%; transform:translateX(-50%); width:420px; display:flex; align-items:center; gap:14px; z-index:3; }
+  .orn::before,.orn::after { content:''; flex:1; height:2px; background:linear-gradient(90deg,transparent,var(--gold)); }
+  .orn::after { background:linear-gradient(90deg,var(--gold),transparent); }
+  .orn i { width:12px; height:12px; transform:rotate(45deg); border:2px solid var(--gold); }
+
+  .flames { position:absolute; top:492px; left:90px; right:90px; display:flex; justify-content:space-between; z-index:3; }
+  .fl { width:92px; text-align:center; }
+  .fl svg { display:block; margin:0 auto; }
+  .fl .n { margin-top:8px; font-size:34px; font-weight:800; color:#8f8574; }
+  .fl.on .n { color:#1a1206; background:linear-gradient(180deg,#FFE7A8,#C8923A); border-radius:50%; width:52px; height:52px; line-height:52px; margin:6px auto 0;
+              box-shadow:0 0 22px rgba(255,190,90,.7); }
+
+  .banner { position:absolute; top:668px; left:50%; transform:translateX(-50%); z-index:3; display:flex; align-items:center; gap:18px; }
+  .banner .b { padding:12px 54px 14px; border-radius:60px; font-size:50px; font-weight:900; color:#1a1206;
+               background:linear-gradient(180deg,#FFF0C2 0%, #E8C27A 45%, #B9873A 100%); box-shadow:0 0 30px rgba(255,190,90,.35), 0 10px 26px rgba(0,0,0,.6); white-space:nowrap; }
+  .banner svg path { fill:none; stroke:var(--gold); stroke-width:3; stroke-linecap:round; }
+
+  .reason { position:absolute; top:782px; left:50%; transform:translateX(-50%); z-index:3; padding:8px 46px 10px; border-radius:50px;
+            border:3px solid var(--gold); font-size:48px; font-weight:800; white-space:nowrap; background:rgba(10,8,5,.6); }
+  .head { position:absolute; top:880px; width:100%; text-align:center; font-size:104px; font-weight:900; line-height:1.02; z-index:3; }
+  .desc { position:absolute; top:1110px; width:100%; text-align:center; font-size:44px; font-weight:500; line-height:1.3; z-index:3; color:var(--cream); }
+  .desc b { color:var(--gold2); font-weight:800; }
+  .swoosh { position:absolute; top:1232px; left:50%; transform:translateX(-50%); z-index:3; }
+
+  .img { position:absolute; top:1232px; left:0; right:0; height:310px; z-index:2; background-size:cover; }
+  .img::after { content:''; position:absolute; inset:0;
+     background:linear-gradient(180deg, #0d0a06 0%, rgba(13,10,6,0) 22%, rgba(13,10,6,0) 70%, #070604 100%); }
+
+  .feat { position:absolute; top:1556px; left:40px; right:40px; display:flex; z-index:3; }
+  .feat div { flex:1; text-align:center; font-size:29px; font-weight:500; line-height:1.15; border-inline-start:2px solid rgba(226,190,114,.45); }
+  .feat div:first-child { border-inline-start:0; }
+  .feat svg { display:block; margin:0 auto 8px; }
+  .feat svg * { fill:none; stroke:var(--gold); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; }
+
+  .cta { position:absolute; top:var(--ctaTop,1712px); left:0; right:0; z-index:3; display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .btn { width:760px; height:104px; border-radius:70px; display:flex; align-items:center; gap:22px; padding:0 34px;
+         background:linear-gradient(180deg,#FFF0C2 0%, #E8C27A 45%, #B9873A 100%); color:#1a1206; box-shadow:0 0 30px rgba(255,190,90,.3); }
+  .btn .t { font-size:40px; font-weight:900; line-height:1; flex:1; text-align:center; }
+  .btn .sep { width:2px; height:70px; background:#1a1206; opacity:.5; }
+  .phone { display:flex; align-items:baseline; gap:26px; }
+  .phone .lbl { font-size:28px; color:var(--gold2); font-weight:500; }
+  .phone .num { font-size:64px; font-weight:900; letter-spacing:1px; direction:ltr; line-height:1.05; color:#fff; }
+  .name { font-size:40px; font-weight:800; }
+  .disc { position:absolute; top:1508px; width:100%; text-align:center; font-size:20px; color:#8d8577; z-index:3; }
+</style></head>
+<body>
+<div class="s" id="s"></div>
+<script>
+const q = new URLSearchParams(location.search);
+const N = Math.min(8, Math.max(1, +(q.get('night') || 2)));
+const AGENTS = {
+  aviel: { name: 'אביאל בן הרוש', phone: '053-493-9277' },
+  yossi: { name: 'יוסי קליין', phone: '052-857-8901' },
+};
+const NONE = q.get('agent') === 'none';
+const A = AGENTS[q.get('agent')] || AGENTS.aviel;
+const ORD = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];
+
+// One reason per night (facts from the developer's booklet / the offer Aviel gave).
+const NIGHTS = {
+  1: { h:['הכירו את','פרויקט היוקרה החדש'], d:'מגורים איכותיים בלב ירושלים<br>בשכונת <b>רמת אשכול</b>', img:'aerial_night.jpg', pos:'center 45%' },
+  2: { h:['רק 20%','בחתימה'], d:'וכל היתרה —<br><b>שנה אחרי האכלוס</b>', img:'front.jpg', pos:'center 28%' },
+  3: { h:['צמוד','לרכבת הקלה'], d:'דקות מגן החמישה עשר,<br><b>בתי כנסת ומרכז מסחרי</b>', img:'aerial_day.jpg', pos:'center 62%' },
+  4: { h:['מטבח','של מעצבים'], d:'5 מטר ארונות · משטחי <b>אבן קיסר</b><br>כיורים וברזים איכותיים', img:'dining.jpg', pos:'center 55%' },
+  5: { h:['לובי מפואר','כמו במלון'], d:'כניסה מרשימה<br><b>וגינה מטופחת</b>', img:'lobby.jpg', pos:'center 62%' },
+  6: { h:['בית שבנוי','לשבת ולחג'], d:'<b>מעלית שבת</b> · שעון שבת לכל הדירה<br>ומרפסות סוכה', img:'front.jpg', pos:'70% 42%' },
+  7: { h:['מקום לכל','המשפחה'], d:'דירות 5 חדרים: <b>148 מ״ר</b><br>+ מרפסת 16 מ״ר · 2 יחידות הורים', img:'kitchen.jpg', pos:'center 50%' },
+  8: { h:['ליווי אישי','עד המפתח'], d:'אני איתכם בכל שלב —<br><b>מהשיחה הראשונה ועד הכניסה לבית</b>', img:'aerial_night.jpg', pos:'center 45%' },
+};
+const R = NIGHTS[N];
+
+function flame(on){
+  return on
+  ? `<svg width="64" height="92" viewBox="0 0 64 92"><defs><radialGradient id="fg${Math.random()}" cx=".5" cy=".7" r=".6"></radialGradient></defs>
+      <ellipse cx="32" cy="56" rx="30" ry="34" fill="#FFB547" opacity=".35" filter="url(#bl)"/>
+      <path d="M36 4 C34 22 52 34 54 56 C56 76 44 88 32 88 C20 88 8 78 10 58 C12 40 30 30 36 4 Z" fill="url(#hot)"/>
+      <path d="M33 40 C32 50 42 56 42 68 C42 78 36 82 32 82 C26 82 22 76 23 68 C24 58 32 52 33 40 Z" fill="#FFF6D8"/></svg>`
+  : `<svg width="64" height="92" viewBox="0 0 64 92"><path d="M36 4 C34 22 52 34 54 56 C56 76 44 88 32 88 C20 88 8 78 10 58 C12 40 30 30 36 4 Z" fill="none" stroke="#8f8574" stroke-width="3"/></svg>`;
+}
+const ICON = {
+  rooms:`<svg width="64" height="64" viewBox="0 0 64 64"><rect x="12" y="8" width="40" height="50"/><path d="M4 58 H60 M20 16 h6 M38 16 h6 M20 26 h6 M38 26 h6 M20 36 h6 M38 36 h6 M28 58 V46 h8 v12"/></svg>`,
+  sukkah:`<svg width="64" height="64" viewBox="0 0 64 64"><path d="M6 20 H58 M10 20 V54 M54 20 V54 M6 54 H58 M10 12 l6 8 M22 10 l4 10 M36 10 l-2 10 M50 12 l-6 8 M20 54 V34 h24 v20"/></svg>`,
+  elevator:`<svg width="64" height="64" viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="52"/><path d="M32 6 V58 M22 22 l4 -5 l4 5 M34 17 l4 5 l4 -5"/></svg>`,
+  train:`<svg width="64" height="64" viewBox="0 0 64 64"><rect x="14" y="6" width="36" height="40" rx="8"/><path d="M14 28 H50 M22 54 l-6 6 M42 54 l6 6 M22 46 l-2 8 M42 46 l2 8"/><circle cx="23" cy="37" r="2.5"/><circle cx="41" cy="37" r="2.5"/></svg>`,
+};
+
+let bokeh = ''; let seed = 7*N; const rnd = () => (seed = (seed*9301+49297)%233280)/233280;
+for (let i=0;i<34;i++){ const r=[5,8,12,16,24][Math.floor(rnd()*5)]; const y = rnd()*260;
+  bokeh += `<span style="left:${rnd()*1080}px;top:${y}px;width:${r*2}px;height:${r*2}px;opacity:${.25+rnd()*.6};filter:blur(${r/6}px)"></span>`; }
+
+if (NONE) document.documentElement.style.setProperty('--ctaTop','1745px');
+document.getElementById('s').innerHTML = `
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <radialGradient id="hot" cx=".5" cy=".72" r=".7"><stop offset="0" stop-color="#FFF6D8"/><stop offset=".45" stop-color="#FFC15A"/><stop offset="1" stop-color="#E0731F"/></radialGradient>
+    <filter id="bl"><feGaussianBlur stdDeviation="8"/></filter></defs></svg>
+  <div class="bokeh">${bokeh}</div>
+  <div class="streak" style="top:150px;left:-80px;width:520px;transform:rotate(-24deg)"></div>
+  <div class="streak" style="top:300px;left:820px;width:420px;transform:rotate(-30deg);opacity:.7"></div>
+  
+  <img class="logo" src="../../assets/brand/logo_gold.png">
+  <div class="pres">בשיווק<br>ABH נדל״ן</div>
+  <div class="title g">חנוכה בפרויקט היוקרה</div>
+  <div class="sub">8 לילות · 8 סיבות לבחור נכון</div>
+  <div class="orn"><i></i></div>
+  <div class="flames">${Array.from({length:8},(_,i)=>`<div class="fl ${i<N?'on':''}">${flame(i<N)}<div class="n">${i+1}</div></div>`).join('')}</div>
+  <div class="banner">
+    <svg width="110" height="40" viewBox="0 0 110 40"><path d="M108 20 C80 20 70 4 50 8 C34 12 40 30 54 26 C64 22 58 12 50 14 M108 20 C80 20 60 36 30 32 C16 30 6 24 2 20"/></svg>
+    <div class="b">${N===8 ? 'זאת חנוכה · לילה שמיני' : 'לילה ' + ORD[N-1] + ' של חנוכה'}</div>
+    <svg width="110" height="40" viewBox="0 0 110 40" style="transform:scaleX(-1)"><path d="M108 20 C80 20 70 4 50 8 C34 12 40 30 54 26 C64 22 58 12 50 14 M108 20 C80 20 60 36 30 32 C16 30 6 24 2 20"/></svg>
+  </div>
+  <div class="reason">סיבה מס׳ ${N}:</div>
+  <div class="head g">${R.h.join('<br>')}</div>
+  <div class="desc">${R.d}</div>
+  <div class="img" style="background-image:url(src/${R.img});background-position:${R.pos}"></div>
+  <div class="feat">
+    <div>${ICON.rooms}דירות<br>3–5 חדרים</div><div>${ICON.sukkah}מרפסות<br>סוכה</div>
+    <div>${ICON.elevator}מעלית<br>שבת</div><div>${ICON.train}צמוד<br>לרכבת הקלה</div>
+  </div>
+  <div class="cta">
+    <div class="btn"><svg width="64" height="64" viewBox="0 0 32 32"><path fill="#1a1206" d="M16 3C9 3 3.4 8.6 3.4 15.5c0 2.4.7 4.7 1.9 6.6L3.3 29l7.1-1.9c1.8 1 3.8 1.5 5.6 1.5 7 0 12.6-5.6 12.6-12.6S23 3 16 3zm0 23.1c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4.2 1.1 1.1-4.1-.3-.4c-1-1.6-1.5-3.5-1.5-5.4C5.6 10 10.3 5.3 16 5.3S26.4 10 26.4 15.6 21.7 26.1 16 26.1zm5.7-7.8c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.5-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.5-.6c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.6-.1-.2-.7-1.7-.9-2.3-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.2-1.2 2.9s1.2 3.4 1.4 3.6c.2.2 2.4 3.7 5.9 5.1 2.9 1.2 3.5.9 4.1.9.6-.1 1.8-.7 2.1-1.5.3-.7.3-1.3.2-1.5-.1-.1-.3-.2-.6-.3z"/></svg>
+      <div class="sep"></div><div class="t">${NONE ? 'לפרטים וסיור — השיבו לסטטוס' : 'לפרטים וסיור בפרויקט'}</div></div>
+    ${NONE ? '' : `<div class="phone"><div class="name g">${A.name}</div><div class="num">${A.phone}</div></div>`}
+  </div>
+  <div class="disc">ההדמיות להמחשה בלבד · המבצע בכפוף לתנאי היזם</div>`;
+</script>
+</body></html>
